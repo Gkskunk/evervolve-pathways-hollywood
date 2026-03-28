@@ -6,17 +6,13 @@ import type { TriageResult, HollywoodResource, ImmediateNeed, BarrierFlag, Locat
 import { z } from "zod";
 import fs from "fs";
 import path from "path";
-import { fileURLToPath } from "url";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 // Load Hollywood resources - try multiple paths for dev/prod
 function loadResources(): HollywoodResource[] {
+  const cwd = process.cwd();
   const possiblePaths = [
-    path.join(__dirname, "data", "hollywood_resources.json"),
-    path.join(process.cwd(), "server", "data", "hollywood_resources.json"),
-    path.join(process.cwd(), "data", "hollywood_resources.json"),
+    path.join(cwd, "server", "data", "hollywood_resources.json"),
+    path.join(cwd, "data", "hollywood_resources.json"),
   ];
   for (const p of possiblePaths) {
     try {
