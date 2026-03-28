@@ -1,0 +1,23 @@
+version: "3.8"
+
+services:
+  pathways:
+    build: .
+    container_name: evervolve-pathways-hollywood
+    restart: unless-stopped
+    ports:
+      - "3100:3100"
+    environment:
+      - NODE_ENV=production
+      - PORT=3100
+    volumes:
+      - pathways-data:/app/data
+    networks:
+      - pathways-net
+
+networks:
+  pathways-net:
+    driver: bridge
+
+volumes:
+  pathways-data:
