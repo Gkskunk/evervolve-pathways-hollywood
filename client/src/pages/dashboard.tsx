@@ -1,3 +1,5 @@
+import { isFrontendPreview } from "@/lib/frontendPreview";
+import { frontendPreviewQueryOptions } from "@/lib/frontendPreview";
 import { useState } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -127,6 +129,7 @@ export default function Dashboard() {
       const res = await apiRequest("GET", "./api/resources");
       return res.json();
     },
+    ...frontendPreviewQueryOptions,
   });
 
   // Filter resources
@@ -162,7 +165,7 @@ export default function Dashboard() {
                 Outreach Worker Dashboard
               </h1>
               <p className="text-xs text-muted-foreground">
-                Hollywood resource directory — {resources.length} resources
+                Hollywood resource directory — {isFrontendPreview ? "unavailable in preview" : `${resources.length} resources`}
               </p>
             </div>
           </div>
@@ -226,7 +229,7 @@ export default function Dashboard() {
 
         {/* Results count */}
         <p className="text-xs text-muted-foreground mb-3">
-          Showing {displayed.length} of {resources.length} resources
+          {isFrontendPreview ? "Resource data unavailable in preview" : `Showing ${displayed.length} of ${resources.length} resources`}
         </p>
 
         {/* Resource list */}
@@ -248,7 +251,7 @@ export default function Dashboard() {
             {displayed.length === 0 && (
               <div className="col-span-full text-center py-12">
                 <Search className="w-8 h-8 text-muted-foreground mx-auto mb-2 opacity-50" />
-                <p className="text-sm text-muted-foreground">No resources match your search.</p>
+                <p className="text-sm text-muted-foreground">{isFrontendPreview ? "Resource data requires the application server." : "No resources match your search."}</p>
               </div>
             )}
           </div>
@@ -258,7 +261,7 @@ export default function Dashboard() {
       {/* Footer */}
       <footer className="border-t border-border px-4 py-4 mt-8 text-center">
         <p className="text-[10px] text-muted-foreground">
-          Evervolve Pathways: Hollywood by Evervolve AI · Data sourced from verified Hollywood-area services
+          Evervolve Pathways: Hollywood by Evervolve AI · {isFrontendPreview ? "Frontend preview · no resource data loaded" : "Data sourced from verified Hollywood-area services"}
         </p>
       </footer>
     </div>

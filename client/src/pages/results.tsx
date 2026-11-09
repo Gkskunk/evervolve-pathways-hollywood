@@ -1,3 +1,6 @@
+import { isFrontendPreview } from "@/lib/frontendPreview";
+import { PreviewUnavailable } from "@/components/FrontendPreview";
+import { frontendPreviewQueryOptions } from "@/lib/frontendPreview";
 import { useState } from "react";
 import { useRoute, Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -242,7 +245,10 @@ export default function Results() {
       return res.json();
     },
     enabled: !!sessionId,
+    ...frontendPreviewQueryOptions,
   });
+
+  if (isFrontendPreview) return <PreviewUnavailable title="Generated plans unavailable"><Link href="/" className="mt-4 inline-block underline">Back to home</Link></PreviewUnavailable>;
 
   if (isLoading) {
     return (

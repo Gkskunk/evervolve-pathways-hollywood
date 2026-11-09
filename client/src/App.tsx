@@ -8,6 +8,7 @@ import Intake from "./pages/intake";
 import Results from "./pages/results";
 import Dashboard from "./pages/dashboard";
 import NotFound from "./pages/not-found";
+import { FrontendPreviewBanner } from "@/components/FrontendPreview";
 
 function AppRouter() {
   return (
@@ -26,6 +27,7 @@ function AppRouter() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
+      <div className="sticky top-0 z-50"><FrontendPreviewBanner /></div>
       <AppRouter />
       <Toaster />
     </QueryClientProvider>
