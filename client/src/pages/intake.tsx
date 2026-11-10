@@ -113,11 +113,12 @@ export default function Intake() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
+      <p className="bg-primary/5 px-4 py-3 text-xs text-center text-primary">Use a nickname and approximate location. Your plan and intake details are saved on this local server for this browser. You can delete them from Saved plans.</p>
       {/* Safety Banner */}
       <div className="bg-red-700 text-white px-4 py-2 text-center text-xs font-medium">
         <AlertTriangle className="inline-block w-3 h-3 mr-1 -mt-0.5" />
         Danger? Call <a href="tel:911" className="underline font-bold">911</a> ·
-        Crisis? Call <a href="tel:988" className="underline font-bold">988</a>
+        Crisis? Call <a href="tel:988?oai_link_source=model_response_hotline" className="underline font-bold">988</a>
       </div>
 
       {/* Progress */}

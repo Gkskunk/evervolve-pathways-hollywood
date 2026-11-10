@@ -1,7 +1,7 @@
 import { requireBackend, frontendPreviewQueryOptions } from "./frontendPreview";
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
 
-const API_BASE = ".";
+const API_BASE = "";
 
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
@@ -16,7 +16,7 @@ export async function apiRequest(
   data?: unknown | undefined,
 ): Promise<Response> {
   requireBackend();
-  const res = await fetch(`${API_BASE}${url}`, {
+  const res = await fetch(`${API_BASE}/${url.replace(/^\.?\//, "")}`, {
     method,
     headers: data ? { "Content-Type": "application/json" } : {},
     body: data ? JSON.stringify(data) : undefined,

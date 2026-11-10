@@ -93,6 +93,9 @@ export type Urgency = "immediate" | "today" | "this_week";
 // Resource type from JSON
 export interface HollywoodResource {
   id: string;
+  sourceUrl?: string;
+  checkedAt?: string | null;
+  verified?: boolean;
   name: string;
   type: string[];
   address: string;
@@ -119,10 +122,10 @@ export interface TriageResult {
 
 // Intake form data
 export const intakeFormSchema = z.object({
-  alias: z.string().min(1, "Please share a name or nickname"),
-  location: z.string().min(1, "Please share where you are"),
-  immediateNeeds: z.array(z.string()).min(1, "Please select at least one need"),
-  barriers: z.array(z.string()).optional().default([]),
+  alias: z.string().trim().min(1, "Please share a name or nickname").max(80),
+  location: z.string().trim().min(1, "Please share where you are").max(300),
+  immediateNeeds: z.array(z.enum(immediateNeedsOptions)).min(1, "Please select at least one need").max(12),
+  barriers: z.array(z.enum(barrierFlags)).max(12).optional().default([]),
 });
 
 export type IntakeFormData = z.infer<typeof intakeFormSchema>;
