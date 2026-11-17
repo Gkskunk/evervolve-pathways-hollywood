@@ -1,199 +1,417 @@
+pyenv: cannot rehash: /Users/gregkerr/.pyenv/shims isn't writable
 [
   {
     "id": "path-hollywood",
     "name": "PATH Hollywood Center",
-    "type": ["drop-in", "case_management", "employment", "shelter_navigation"],
-    "address": "5627 Fernwood Ave, Hollywood, CA 90028",
-    "phone": "(323) 960-3333",
-    "hours": "Mon-Fri 8:00am-4:30pm. Number distribution for shelter starts at 7:30am.",
-    "eligibility": "Adults 18+ experiencing homelessness in Hollywood area",
-    "services_offered": ["case management", "employment readiness", "shelter navigation", "housing referrals", "benefits enrollment", "mail services"],
-    "notes": "Primary access point for bridge housing at Lodi Place. Arrive early for shelter number distribution.",
-    "geo": { "lat": 34.1017, "lng": -118.3217 },
+    "type": [
+      "drop-in",
+      "case_management",
+      "employment",
+      "shelter_navigation"
+    ],
+    "address": "LA County service navigation by phone",
+    "phone": "211",
+    "hours": "Call 211 for current housing and social-service referrals.",
+    "eligibility": "Ask about service planning area and program eligibility.",
+    "services_offered": [
+      "case management",
+      "employment readiness",
+      "shelter navigation",
+      "housing referrals",
+      "benefits enrollment",
+      "mail services"
+    ],
+    "notes": "PATH directs LA County residents to 211 or LA-HOP for service navigation. Contact before travel; placement is not guaranteed.",
+    "geo": null,
     "service_area": "Hollywood, East Hollywood",
-    "priority_flags": []
+    "priority_flags": [],
+    "sourceUrl": "https://epath.org/get-help/",
+    "checkedAt": "2026-11-09",
+    "verified": true
   },
   {
     "id": "center-hollywood",
     "name": "The Center in Hollywood",
-    "type": ["drop-in", "resource_hub", "lgbtq_affirming", "meals", "showers"],
-    "address": "1020 N. Cole Ave, Hollywood, CA 90038",
-    "phone": "(323) 993-7400",
-    "hours": "Mon-Fri 9:00am-5:00pm. Meals served at lunch. Showers available mornings.",
-    "eligibility": "Open to all; LGBTQ+ affirming services available",
-    "services_offered": ["drop-in center", "meals", "showers", "clothing", "mail services", "computer access", "case management referrals"],
-    "notes": "Safe and welcoming space. LGBTQ+ affirming staff and programming.",
-    "geo": { "lat": 34.0905, "lng": -118.3274 },
+    "type": [
+      "drop-in",
+      "resource_hub",
+      "lgbtq_affirming",
+      "meals",
+      "showers"
+    ],
+    "address": "6636 Selma Ave, Los Angeles, CA 90028",
+    "phone": "(323) 378-3225",
+    "hours": "Service schedules vary by program. Contact the provider or check the source before travel.",
+    "eligibility": "Confirm program-specific access with the provider.",
+    "services_offered": [
+      "drop-in center",
+      "meals",
+      "showers",
+      "clothing",
+      "mail services",
+      "computer access",
+      "case management referrals"
+    ],
+    "notes": "Provider lists community drop-in, hygiene and other local service connections. The resource page has program-specific schedules.",
+    "geo": null,
     "service_area": "Central Hollywood",
-    "priority_flags": ["lgbtq"]
+    "priority_flags": [
+      "lgbtq"
+    ],
+    "sourceUrl": "https://www.thecenterinhollywood.org/resources-1",
+    "checkedAt": "2026-11-09",
+    "verified": true
   },
   {
     "id": "food-on-foot",
     "name": "Food on Foot",
-    "type": ["meals", "employment", "housing_assistance"],
-    "address": "Schrader Blvd near Hollywood Blvd, Hollywood, CA 90028",
-    "phone": "(323) 465-5820",
-    "hours": "Sunday meal program 12:00pm-1:30pm. Jobs program Mon-Fri for enrolled participants.",
-    "eligibility": "Open to all for Sunday meals. Jobs & Housing program requires consistent participation.",
-    "services_offered": ["Sunday hot meals", "Jobs & Housing program", "employment placement", "housing assistance for consistent participants"],
-    "notes": "Sunday meal program and Jobs & Housing program for consistent participants. Show up on Sundays first to get connected.",
-    "geo": { "lat": 34.1017, "lng": -118.3385 },
+    "type": [
+      "meals",
+      "employment",
+      "housing_assistance"
+    ],
+    "address": "1625 N. Schrader Blvd, Hollywood, CA 90028",
+    "phone": "211",
+    "hours": "Sunday food distribution. Official pages show different program times; check directly before travel.",
+    "eligibility": "Provider describes free Sunday meals, clothing and essentials, while supplies last.",
+    "services_offered": [
+      "Sunday hot meals",
+      "Jobs & Housing program",
+      "employment placement",
+      "housing assistance for consistent participants"
+    ],
+    "notes": "Serving area is the back parking lot at 1625 N. Schrader Blvd. Phone shown is 211 for referrals, not the provider office.",
+    "geo": null,
     "service_area": "Central Hollywood",
-    "priority_flags": []
+    "priority_flags": [],
+    "sourceUrl": "https://www.foodonfoot.org/food-and-clothing/",
+    "checkedAt": "2026-11-09",
+    "verified": true
   },
   {
     "id": "covenant-house",
     "name": "Covenant House California — Hollywood",
-    "type": ["youth_shelter", "case_management", "transitional_housing"],
+    "type": [
+      "youth_shelter",
+      "case_management",
+      "transitional_housing"
+    ],
     "address": "1325 N. Western Ave, Hollywood, CA 90027",
     "phone": "(323) 461-3131",
-    "hours": "24/7 crisis shelter. Walk-ins accepted. Call first if possible.",
+    "hours": "Current hours unverified — confirm directly before travel.",
     "eligibility": "Youth ages 18-24. Under 18 may be referred to other services.",
-    "services_offered": ["emergency shelter", "transitional housing", "case management", "education support", "job training", "mental health services", "life skills"],
-    "notes": "Specialized youth shelter. Open door policy — no young person turned away at night. Call the crisis hotline anytime.",
-    "geo": { "lat": 34.0978, "lng": -118.3093 },
+    "services_offered": [
+      "emergency shelter",
+      "transitional housing",
+      "case management",
+      "education support",
+      "job training",
+      "mental health services",
+      "life skills"
+    ],
+    "notes": "Imported listing: contact details and services have not been checked in this MVP. Check the provider source or use 211 for current referrals.",
+    "geo": {
+      "lat": 34.0978,
+      "lng": -118.3093
+    },
     "service_area": "Hollywood, Greater LA",
-    "priority_flags": ["youth"]
+    "priority_flags": [
+      "youth"
+    ],
+    "sourceUrl": "https://covenanthousecalifornia.org/",
+    "checkedAt": null,
+    "verified": false
   },
   {
     "id": "salvation-army-hollywood",
     "name": "Salvation Army Hollywood Corps",
-    "type": ["emergency_shelter", "meals", "case_management"],
+    "type": [
+      "emergency_shelter",
+      "meals",
+      "case_management"
+    ],
     "address": "1445 N. Cahuenga Blvd, Hollywood, CA 90028",
     "phone": "(323) 462-2061",
-    "hours": "Office: Mon-Fri 9:00am-4:00pm. Meal program schedule varies — call for current times.",
+    "hours": "Current hours unverified — confirm directly before travel.",
     "eligibility": "Adults experiencing homelessness. Some programs have waitlists.",
-    "services_offered": ["emergency shelter referrals", "meals", "case management", "utility assistance", "food pantry", "seasonal programs"],
-    "notes": "Long-standing community presence. Call ahead for current shelter availability and meal times.",
-    "geo": { "lat": 34.0990, "lng": -118.3310 },
+    "services_offered": [
+      "emergency shelter referrals",
+      "meals",
+      "case management",
+      "utility assistance",
+      "food pantry",
+      "seasonal programs"
+    ],
+    "notes": "Imported listing: contact details and services have not been checked in this MVP. Check the provider source or use 211 for current referrals.",
+    "geo": {
+      "lat": 34.099,
+      "lng": -118.331
+    },
     "service_area": "Central Hollywood",
-    "priority_flags": []
+    "priority_flags": [],
+    "sourceUrl": "https://westernusa.salvationarmy.org/hollywood/",
+    "checkedAt": null,
+    "verified": false
   },
   {
     "id": "lahsa",
-    "name": "LAHSA — Los Angeles Homeless Services Authority",
-    "type": ["coordinated_entry", "outreach_coordination", "shelter_placement"],
-    "address": "811 Wilshire Blvd, Los Angeles, CA 90017",
-    "phone": "(213) 225-8400",
+    "name": "211 LA — Shelter and essential-service navigation",
+    "type": [
+      "coordinated_entry",
+      "outreach_coordination",
+      "shelter_placement"
+    ],
+    "address": "LA County — phone-based service",
+    "phone": "211",
     "hotline": "211",
-    "hours": "211 hotline available 24/7. Office hours Mon-Fri 8:00am-5:00pm.",
-    "eligibility": "All individuals experiencing homelessness in LA County",
-    "services_offered": ["coordinated entry system", "shelter placement", "outreach coordination", "winter shelter program", "rapid re-housing referrals"],
-    "notes": "Call 211 anytime for immediate help finding shelter, food, or services anywhere in LA County. This is the main coordination hub.",
-    "geo": { "lat": 34.0499, "lng": -118.2579 },
+    "hours": "24/7 navigation to shelter and essential services.",
+    "eligibility": "Individuals, families and transition-age youth seeking housing and basic-needs information.",
+    "services_offered": [
+      "coordinated entry system",
+      "shelter placement",
+      "outreach coordination",
+      "winter shelter program",
+      "rapid re-housing referrals"
+    ],
+    "notes": "A navigation and referral service. Shelter availability and eligibility depend on providers; no placement is guaranteed.",
+    "geo": null,
     "service_area": "LA County-wide",
-    "priority_flags": []
+    "priority_flags": [],
+    "sourceUrl": "https://211la.org/year-round-shelter",
+    "checkedAt": "2026-11-09",
+    "verified": true
   },
   {
     "id": "hollywood-4wrd",
     "name": "Hollywood 4WRD / Urban Alchemy CIRCLE Team",
-    "type": ["street_outreach", "crisis_intervention", "encampment_engagement"],
+    "type": [
+      "street_outreach",
+      "crisis_intervention",
+      "encampment_engagement"
+    ],
     "address": "Hollywood neighborhood — mobile outreach",
     "phone": "Contact via LAHSA 211",
-    "hours": "Outreach teams active daily, primarily daytime hours. Call 211 to request outreach.",
+    "hours": "Current hours unverified — confirm directly before travel.",
     "eligibility": "Anyone on the streets in the Hollywood area",
-    "services_offered": ["street outreach", "crisis intervention", "encampment engagement", "service navigation", "harm reduction"],
-    "notes": "Mobile outreach team — they come to you. If you see someone who needs help, call 211 and request Hollywood outreach.",
-    "geo": { "lat": 34.0983, "lng": -118.3267 },
+    "services_offered": [
+      "street outreach",
+      "crisis intervention",
+      "encampment engagement",
+      "service navigation",
+      "harm reduction"
+    ],
+    "notes": "Imported listing: contact details and services have not been checked in this MVP. Check the provider source or use 211 for current referrals.",
+    "geo": {
+      "lat": 34.0983,
+      "lng": -118.3267
+    },
     "service_area": "Hollywood neighborhood",
-    "priority_flags": []
+    "priority_flags": [],
+    "sourceUrl": "https://www.hollywood4wrd.org/faq",
+    "checkedAt": null,
+    "verified": false
   },
   {
     "id": "lodi-place",
     "name": "Lodi Place Bridge Housing",
-    "type": ["bridge_housing", "shelter"],
+    "type": [
+      "bridge_housing",
+      "shelter"
+    ],
     "address": "1585 Lodi Pl, Los Angeles, CA 90028",
     "phone": "(323) 960-3333",
-    "hours": "Access through PATH Hollywood referral only. Shelter operates 24/7 once placed.",
+    "hours": "Current hours unverified — confirm directly before travel.",
     "eligibility": "Adults referred through PATH Hollywood's coordinated entry process",
-    "services_offered": ["bridge housing", "on-site case management", "housing navigation", "meals while sheltered"],
-    "notes": "Accessed via PATH Hollywood referral. Go to PATH at 5627 Fernwood Ave first to get in the system. Arrive early for number distribution at 7:30am.",
-    "geo": { "lat": 34.0982, "lng": -118.3280 },
+    "services_offered": [
+      "bridge housing",
+      "on-site case management",
+      "housing navigation",
+      "meals while sheltered"
+    ],
+    "notes": "Imported listing: contact details and services have not been checked in this MVP. Check the provider source or use 211 for current referrals.",
+    "geo": {
+      "lat": 34.0982,
+      "lng": -118.328
+    },
     "service_area": "Central Hollywood",
-    "priority_flags": []
+    "priority_flags": [],
+    "sourceUrl": "https://epath.org/get-help/",
+    "checkedAt": null,
+    "verified": false
   },
   {
     "id": "hollywood-police",
     "name": "Hollywood Community Police Station",
-    "type": ["non_emergency_contact", "welfare_check"],
+    "type": [
+      "non_emergency_contact",
+      "welfare_check"
+    ],
     "address": "1358 N. Wilton Pl, Hollywood, CA 90028",
     "phone": "(323) 467-6821",
-    "hours": "24/7 for non-emergency calls. Front desk hours vary.",
+    "hours": "Current hours unverified — confirm directly before travel.",
     "eligibility": "For welfare checks and non-emergency safety concerns only",
-    "services_offered": ["welfare checks", "non-emergency safety concerns", "community liaison"],
-    "notes": "For welfare checks and non-emergency safety concerns ONLY — not for general outreach. If someone is in immediate danger, call 911.",
-    "geo": { "lat": 34.0978, "lng": -118.3185 },
+    "services_offered": [
+      "welfare checks",
+      "non-emergency safety concerns",
+      "community liaison"
+    ],
+    "notes": "Imported listing: contact details and services have not been checked in this MVP. Check the provider source or use 211 for current referrals.",
+    "geo": {
+      "lat": 34.0978,
+      "lng": -118.3185
+    },
     "service_area": "Hollywood Division",
-    "priority_flags": []
+    "priority_flags": [],
+    "sourceUrl": "https://www.lapdonline.org/lapd-contact/west-bureau/hollywood-community-police-station/",
+    "checkedAt": null,
+    "verified": false
   },
   {
     "id": "lgbt-center-youth",
     "name": "Los Angeles LGBT Center — Youth Services",
-    "type": ["youth_shelter", "drop-in", "mental_health", "meals", "showers"],
-    "address": "1625 N. Schrader Blvd, Hollywood, CA 90028",
-    "phone": "(323) 993-7400",
-    "hours": "Drop-in: Mon-Fri 9:00am-6:00pm. Emergency shelter available evenings — call for intake.",
-    "eligibility": "Youth ages 12-24. LGBTQ+ youth prioritized but all youth welcome.",
-    "services_offered": ["emergency shelter", "drop-in center", "meals", "showers", "mental health counseling", "HIV/STI testing", "education support", "job readiness"],
-    "notes": "Safe space for LGBTQ+ youth. No ID required for drop-in services. If you're under 25, this is one of the best first stops.",
-    "geo": { "lat": 34.1005, "lng": -118.3385 },
+    "type": [
+      "youth_shelter",
+      "drop-in",
+      "mental_health",
+      "meals",
+      "showers"
+    ],
+    "address": "1118 N. McCadden Pl, Los Angeles, CA 90038",
+    "phone": "(323) 860-2280",
+    "hours": "Mon–Fri 8am–7pm; Sat–Sun 8am–2pm. Check current hours before travel.",
+    "eligibility": "Young people ages 16–24 experiencing housing instability or homelessness.",
+    "services_offered": [
+      "emergency shelter",
+      "drop-in center",
+      "meals",
+      "showers",
+      "mental health counseling",
+      "HIV/STI testing",
+      "education support",
+      "job readiness"
+    ],
+    "notes": "Drop-in services include basic needs, housing navigation, and access to case managers. Temporary housing depends on capacity.",
+    "geo": null,
     "service_area": "Hollywood, Greater LA",
-    "priority_flags": ["youth", "lgbtq"]
+    "priority_flags": [
+      "youth",
+      "lgbtq"
+    ],
+    "sourceUrl": "https://lalgbtcenter.org/services/youth-services/drop-in-center/",
+    "checkedAt": "2026-11-09",
+    "verified": true
   },
   {
     "id": "st-francis",
     "name": "St. Francis Center",
-    "type": ["meals", "clothing", "showers", "ID_assistance"],
-    "address": "1835 S. Hope St, Los Angeles, CA 90015",
+    "type": [
+      "meals",
+      "clothing",
+      "showers",
+      "ID_assistance"
+    ],
+    "address": "1835 S. Hope Street, Los Angeles, CA 90015",
     "phone": "(213) 747-5347",
-    "hours": "Mon-Fri 7:00am-11:00am for most services. Call for current schedule.",
-    "eligibility": "Adults experiencing homelessness. No ID required for meals.",
-    "services_offered": ["breakfast", "clothing", "showers", "ID assistance", "mail services", "phone charging", "case management referrals"],
-    "notes": "Slightly outside Hollywood but frequently used by Hollywood unhoused population. Good for ID assistance — they help with birth certificate and CA ID applications.",
-    "geo": { "lat": 34.0318, "lng": -118.2665 },
+    "hours": "Office: Mon–Thu 7am–3:30pm; Fri–Sat 7am–2:30pm. Individual service hours differ; call first.",
+    "eligibility": "Ask the provider about current service eligibility and intake.",
+    "services_offered": [
+      "breakfast",
+      "clothing",
+      "showers",
+      "ID assistance",
+      "mail services",
+      "phone charging",
+      "case management referrals"
+    ],
+    "notes": "Contact the provider for the current schedule of meals and resource services. This location is outside Hollywood.",
+    "geo": null,
     "service_area": "Downtown LA, serves Greater LA",
-    "priority_flags": []
+    "priority_flags": [],
+    "sourceUrl": "https://stfranciscenterla.org/contact-us/",
+    "checkedAt": "2026-11-09",
+    "verified": true
   },
   {
     "id": "weingart",
     "name": "Weingart Center",
-    "type": ["emergency_shelter", "case_management", "mental_health", "substance_use"],
-    "address": "566 S. San Pedro St, Los Angeles, CA 90013",
-    "phone": "(213) 627-0000",
-    "hours": "24/7 shelter operations. Office and intake Mon-Fri 8:00am-5:00pm.",
-    "eligibility": "Adults 18+. Intake process required for shelter placement.",
-    "services_offered": ["emergency shelter", "case management", "mental health services", "substance use treatment", "job training", "housing navigation"],
-    "notes": "Large comprehensive shelter downtown. Offers integrated mental health and substance use support alongside housing navigation.",
-    "geo": { "lat": 34.0418, "lng": -118.2445 },
+    "type": [
+      "emergency_shelter",
+      "case_management",
+      "mental_health",
+      "substance_use"
+    ],
+    "address": "501 E 6th St, Los Angeles, CA 90021",
+    "phone": "(213) 833-5020",
+    "hours": "Access Center: Mon–Fri 7:30am–4pm. After-hours message: (213) 627-5302.",
+    "eligibility": "Information and referrals for people experiencing or at risk of homelessness.",
+    "services_offered": [
+      "emergency shelter",
+      "case management",
+      "mental health services",
+      "substance use treatment",
+      "job training",
+      "housing navigation"
+    ],
+    "notes": "This is the walk-in Access Center address, not the main mailing address. Ask about availability and intake before travel.",
+    "geo": null,
     "service_area": "Downtown LA, serves Greater LA",
-    "priority_flags": []
+    "priority_flags": [],
+    "sourceUrl": "https://www.weingart.org/get-help",
+    "checkedAt": "2026-11-09",
+    "verified": true
   },
   {
     "id": "didi-hirsch-988",
-    "name": "Didi Hirsch Mental Health Services — Crisis Line",
-    "type": ["mental_health_crisis", "suicide_prevention", "mobile_crisis"],
-    "address": "Hollywood and LA County — phone/mobile",
+    "name": "988 Suicide & Crisis Lifeline",
+    "type": [
+      "mental_health_crisis",
+      "suicide_prevention",
+      "mobile_crisis"
+    ],
+    "address": "United States — phone, SMS and online chat",
     "phone": "988",
-    "hours": "24/7/365. Always available. Call, text, or chat.",
-    "eligibility": "Anyone in mental health crisis or distress. No requirements.",
-    "services_offered": ["24/7 crisis counseling", "suicide prevention", "mobile crisis response", "follow-up care referrals"],
-    "notes": "LA County 988 Suicide and Crisis Lifeline — available 24/7. Call or text 988. You do not need to be suicidal to call — any mental health crisis or distress qualifies.",
+    "hours": "Contact the Lifeline for crisis support.",
+    "eligibility": "People in suicidal crisis or emotional distress in the United States and its territories.",
+    "services_offered": [
+      "24/7 crisis counseling",
+      "suicide prevention",
+      "mobile crisis response",
+      "follow-up care referrals"
+    ],
+    "notes": "Phone, text and web chat are available through the Lifeline. This application does not provide crisis counseling.",
     "geo": null,
     "service_area": "LA County-wide, phone-based",
-    "priority_flags": []
+    "priority_flags": [],
+    "sourceUrl": "https://988lifeline.org?oai_link_source=model_response_hotline",
+    "checkedAt": "2026-11-09",
+    "verified": true
   },
   {
     "id": "dmv-hollywood",
     "name": "DMV — ID and Driver License Assistance",
-    "type": ["ID_assistance", "government_ID"],
+    "type": [
+      "ID_assistance",
+      "government_ID"
+    ],
     "address": "803 N. Cole Ave, Hollywood, CA 90038",
     "phone": "(800) 777-0133",
-    "hours": "Mon-Fri 8:00am-5:00pm. Appointments recommended but walk-ins accepted.",
+    "hours": "Current hours unverified — confirm directly before travel.",
     "eligibility": "Anyone needing a California ID or driver license",
-    "services_offered": ["California ID card", "driver license", "ID fee waiver for homeless individuals (form DL 937)", "Real ID"],
-    "notes": "California ID fee waiver available for homeless individuals — ask for form DL 937. A service provider letter confirming homelessness status helps. Ask your case manager for one.",
-    "geo": { "lat": 34.0890, "lng": -118.3274 },
+    "services_offered": [
+      "California ID card",
+      "driver license",
+      "ID fee waiver for homeless individuals (form DL 937)",
+      "Real ID"
+    ],
+    "notes": "Imported listing: contact details and services have not been checked in this MVP. Check the provider source or use 211 for current referrals.",
+    "geo": {
+      "lat": 34.089,
+      "lng": -118.3274
+    },
     "service_area": "Hollywood area",
-    "priority_flags": []
+    "priority_flags": [],
+    "sourceUrl": "https://www.dmv.ca.gov/portal/driver-licenses-identification-cards/identification-id-cards/",
+    "checkedAt": null,
+    "verified": false
   }
 ]

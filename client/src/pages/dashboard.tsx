@@ -1,3 +1,6 @@
+pyenv: cannot rehash: /Users/gregkerr/.pyenv/shims isn't writable
+import { isFrontendPreview } from "@/lib/frontendPreview";
+import { frontendPreviewQueryOptions } from "@/lib/frontendPreview";
 import { useState } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -41,6 +44,8 @@ function DashboardResourceCard({ resource }: { resource: any }) {
           )}
         </div>
 
+        <p className="text-[10px] text-muted-foreground mb-2">{resource.verified === false ? "Imported listing — details unverified" : `Source checked ${resource.checkedAt}`}</p>
+        {resource.sourceUrl && <a href={resource.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-xs underline text-primary">Provider source ↗</a>}
         <div className="flex flex-wrap gap-1 mb-3">
           {resource.type?.map((t: string) => (
             <span key={t} className="px-2 py-0.5 rounded-full bg-primary/8 text-primary text-[10px] font-medium">
@@ -61,7 +66,7 @@ function DashboardResourceCard({ resource }: { resource: any }) {
             <ExternalLink className="w-3 h-3 flex-shrink-0 mt-0.5 opacity-50" />
           </a>
           <a
-            href={`tel:${resource.phone}`}
+            href={resource.phone === "988" ? "tel:988?oai_link_source=model_response_hotline" : `tel:${resource.phone}`}
             className="flex items-center gap-2 text-xs font-semibold text-accent"
           >
             <Phone className="w-3.5 h-3.5 flex-shrink-0" />
@@ -118,6 +123,7 @@ function DashboardResourceCard({ resource }: { resource: any }) {
 }
 
 export default function Dashboard() {
+  const [includeUnverified, setIncludeUnverified] = useState(false);
   const [activeFilter, setActiveFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -127,10 +133,11 @@ export default function Dashboard() {
       const res = await apiRequest("GET", "./api/resources");
       return res.json();
     },
+    ...frontendPreviewQueryOptions,
   });
 
   // Filter resources
-  let displayed = resources;
+  let displayed = resources.filter(r => includeUnverified || r.verified !== false);
   if (activeFilter !== "all") {
     const types = activeFilter.split(",");
     displayed = displayed.filter((r: any) => r.type?.some((t: string) => types.includes(t)));
@@ -162,7 +169,7 @@ export default function Dashboard() {
                 Outreach Worker Dashboard
               </h1>
               <p className="text-xs text-muted-foreground">
-                Hollywood resource directory — {resources.length} resources
+                Hollywood resource directory — {isFrontendPreview ? "unavailable in preview" : `${resources.length} resources`}
               </p>
             </div>
           </div>
@@ -184,7 +191,7 @@ export default function Dashboard() {
               <div className="text-[10px] opacity-80">LA County 24/7</div>
             </div>
           </a>
-          <a href="tel:988" className="flex items-center gap-3 p-3 rounded-xl bg-red-700 text-white" data-testid="quick-call-988">
+          <a href="tel:988?oai_link_source=model_response_hotline" className="flex items-center gap-3 p-3 rounded-xl bg-red-700 text-white" data-testid="quick-call-988">
             <Heart className="w-5 h-5 flex-shrink-0" />
             <div>
               <div className="font-bold text-sm">988</div>
@@ -193,6 +200,7 @@ export default function Dashboard() {
           </a>
         </div>
 
+        <div className="bg-primary/5 border border-primary/15 rounded-xl p-4 mb-5 text-sm"><strong>Provider sources, not live availability.</strong><p className="text-xs mt-1 text-muted-foreground">Source-checked listings are shown by default. Contact providers to confirm hours, eligibility and capacity. Imported listings remain available for review.</p><label className="flex items-center gap-2 text-xs mt-3"><input type="checkbox" checked={includeUnverified} onChange={e => setIncludeUnverified(e.target.checked)} />Include imported listings awaiting verification</label></div>
         {/* Search */}
         <div className="relative mb-4">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -226,7 +234,7 @@ export default function Dashboard() {
 
         {/* Results count */}
         <p className="text-xs text-muted-foreground mb-3">
-          Showing {displayed.length} of {resources.length} resources
+          {isFrontendPreview ? "Resource data unavailable in preview" : `Showing ${displayed.length} of ${resources.length} resources`}
         </p>
 
         {/* Resource list */}
@@ -248,7 +256,7 @@ export default function Dashboard() {
             {displayed.length === 0 && (
               <div className="col-span-full text-center py-12">
                 <Search className="w-8 h-8 text-muted-foreground mx-auto mb-2 opacity-50" />
-                <p className="text-sm text-muted-foreground">No resources match your search.</p>
+                <p className="text-sm text-muted-foreground">{isFrontendPreview ? "Resource data requires the application server." : "No resources match your search."}</p>
               </div>
             )}
           </div>
@@ -258,7 +266,7 @@ export default function Dashboard() {
       {/* Footer */}
       <footer className="border-t border-border px-4 py-4 mt-8 text-center">
         <p className="text-[10px] text-muted-foreground">
-          Evervolve Pathways: Hollywood by Evervolve AI · Data sourced from verified Hollywood-area services
+          Evervolve Pathways: Hollywood by Evervolve AI · {isFrontendPreview ? "Frontend preview · no resource data loaded" : "Data sourced from verified Hollywood-area services"}
         </p>
       </footer>
     </div>

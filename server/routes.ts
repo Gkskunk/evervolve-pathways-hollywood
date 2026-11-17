@@ -1,6 +1,7 @@
-import type { Express } from "express";
+pyenv: cannot rehash: /Users/gregkerr/.pyenv/shims isn't writable
+import type { Express, Request } from "express";
 import type { Server } from "http";
-import { storage } from "./storage";
+import { storage, newOwnerToken } from "./storage";
 import { intakeFormSchema } from "@shared/schema";
 import type { TriageResult, HollywoodResource, ImmediateNeed, BarrierFlag, LocationZone, Urgency } from "@shared/schema";
 import { z } from "zod";
@@ -31,7 +32,7 @@ let hollywoodResources: HollywoodResource[] = loadResources();
 
 function runTriageAgent(data: { alias: string; location: string; immediateNeeds: string[]; barriers: string[] }): TriageResult {
   const flags = data.barriers as BarrierFlag[];
-  const topNeeds = data.immediateNeeds as ImmediateNeed[];
+  const topNeeds = [...data.immediateNeeds] as ImmediateNeed[];
 
   // Determine urgency
   let urgency: Urgency = "this_week";
@@ -80,7 +81,7 @@ function runNavigatorAgent(triage: TriageResult): HollywoodResource[] {
   function addResource(id: string) {
     if (seen.has(id)) return;
     const r = hollywoodResources.find(r => r.id === id);
-    if (r) { matched.push(r); seen.add(id); }
+    if (r && r.verified !== false) { matched.push(r); seen.add(id); }
   }
 
   // Mental health crisis — ALWAYS lead with 988
@@ -141,7 +142,7 @@ function runNavigatorAgent(triage: TriageResult): HollywoodResource[] {
 
   // Medical
   if (triage.topNeeds.includes("medical")) {
-    addResource("didi-hirsch-988");
+    addResource("center-hollywood");
     addResource("lahsa");
   }
 
@@ -159,221 +160,20 @@ function runNavigatorAgent(triage: TriageResult): HollywoodResource[] {
 }
 
 function generateActionPlan(triage: TriageResult, resources: HollywoodResource[]) {
-  const now = new Date();
-  const dayOfWeek = now.getDay(); // 0=Sunday
-
-  // 48-Hour Plan
-  const plan48h = {
-    sections: [
-      {
-        title: "Right Now",
-        steps: [] as any[],
-      },
-      {
-        title: "Before 5pm Today",
-        steps: [] as any[],
-      },
-      {
-        title: "Tonight",
-        steps: [] as any[],
-      },
-      {
-        title: "Tomorrow Morning",
-        steps: [] as any[],
-      },
-    ],
+  const referral = { action: "Contact 211 LA to ask about current shelter and essential-service options", phone: "211", estimatedTime: "Time varies", whatToSay: `"I am near ${triage.location}. I need help with ${triage.topNeeds.join(", ").replace(/_/g, " ")}. What options are currently available?"`, fallback: "Check the official provider source and ask about current service and eligibility requirements.", quickWin: true };
+  const contacts = resources.filter(r => r.id !== "lahsa").slice(0, 4).map(r => ({ action: `Contact ${r.name} before traveling`, location: r.address, phone: r.phone, estimatedTime: "Confirm with provider", whatToSay: `"Hi, I use the name ${triage.alias}. What services are available today, and what do I need for intake?"`, fallback: "If unavailable, ask 211 LA about alternatives.", quickWin: true }));
+  return {
+    plan48h: { sections: [
+      { title: "Start with current information", steps: [referral] },
+      { title: "Confirm services before travel", steps: contacts },
+      { title: "Your next check-in", steps: [{ action: "Write down the provider’s advice, contact name, and next available appointment", whatToSay: "What should I bring, and when should I follow up?", fallback: "Contact 211 LA if an option is unavailable or your needs change." }] }
+    ] },
+    plan14d: { sections: [
+      { title: "Build a connection", goal: "Identify a service navigator", steps: [{ action: "Ask a provider or 211 LA about a case-management or coordinated-entry connection", whoCanHelp: "A provider navigator or 211 LA", goal: "Agree on the next contact or appointment" }] },
+      { title: "Prepare for appointments", goal: "Understand requirements", steps: [{ action: "Ask which documents are needed and what alternatives exist if you do not have them", whoCanHelp: "Your provider or case manager", goal: "Prepare the items the provider actually requests" }] },
+      { title: "Review your next steps", goal: "Keep the plan current", steps: [{ action: "Check completed steps and update contacts as availability changes", whoCanHelp: "A trusted support person or provider", goal: "Keep an achievable next step, with a backup option" }] }
+    ] }
   };
-
-  // Build steps based on triage urgency
-  if (triage.urgency === "immediate") {
-    // Crisis resources first
-    const crisisResources = resources.filter(r =>
-      r.type.includes("mental_health_crisis") || r.type.includes("suicide_prevention")
-    );
-    crisisResources.forEach(r => {
-      plan48h.sections[0].steps.push({
-        action: `Call ${r.name}`,
-        location: r.address,
-        phone: r.phone,
-        estimatedTime: "5 minutes",
-        whatToSay: `"Hi, my name is ${triage.alias}. I need help right now. I'm near ${triage.location} in Hollywood."`,
-        fallback: "If no answer, call 211 — they are available 24/7.",
-        quickWin: true,
-      });
-    });
-
-    // Shelter resources
-    const shelterResources = resources.filter(r =>
-      r.type.includes("emergency_shelter") || r.type.includes("shelter_navigation") || r.type.includes("youth_shelter")
-    );
-    shelterResources.forEach(r => {
-      plan48h.sections[0].steps.push({
-        action: `Go to ${r.name} for shelter help`,
-        location: r.address,
-        phone: r.phone,
-        estimatedTime: "30-60 minutes",
-        whatToSay: `"Hi, I need a safe place to sleep tonight. My name is ${triage.alias}."`,
-        fallback: "If full, call 211 and ask for shelter placement near Hollywood.",
-        quickWin: false,
-      });
-    });
-  }
-
-  // Food resources
-  const foodResources = resources.filter(r =>
-    r.type.includes("meals") || r.type.includes("food_now")
-  );
-  foodResources.forEach(r => {
-    const section = triage.topNeeds.includes("food_now") ? 0 : 1;
-    plan48h.sections[section].steps.push({
-      action: `Get a meal at ${r.name}`,
-      location: r.address,
-      phone: r.phone,
-      estimatedTime: "30 minutes",
-      whatToSay: `"Hi, I'd like to get a meal, please."`,
-      fallback: "If closed, try another resource on this list or call 211.",
-      quickWin: true,
-    });
-  });
-
-  // Drop-in / services
-  const dropInResources = resources.filter(r =>
-    r.type.includes("drop-in") || r.type.includes("case_management")
-  );
-  dropInResources.forEach(r => {
-    plan48h.sections[1].steps.push({
-      action: `Visit ${r.name} for services`,
-      location: r.address,
-      phone: r.phone,
-      estimatedTime: "1-2 hours",
-      whatToSay: `"Hi, I'm looking for help with ${triage.topNeeds.slice(0, 2).join(' and ')}. My name is ${triage.alias}."`,
-      fallback: "Call 211 if closed or full.",
-      quickWin: false,
-    });
-  });
-
-  // Tonight section
-  plan48h.sections[2].steps.push({
-    action: "If you don't have a place to sleep yet, call 211",
-    location: "Phone — available 24/7",
-    phone: "211",
-    estimatedTime: "10 minutes",
-    whatToSay: `"I need emergency shelter tonight near Hollywood. My name is ${triage.alias}."`,
-    fallback: "You can also go to a hospital emergency room if you feel unsafe.",
-    quickWin: true,
-  });
-
-  // Tomorrow morning
-  plan48h.sections[3].steps.push({
-    action: "Go to PATH Hollywood — arrive by 7:30am for shelter number",
-    location: "5627 Fernwood Ave, Hollywood, CA 90028",
-    phone: "(323) 960-3333",
-    estimatedTime: "2 hours",
-    whatToSay: `"I'm here for a shelter number and case management. My name is ${triage.alias}."`,
-    fallback: "If you miss the 7:30am window, come back next day or call 211.",
-    quickWin: false,
-  });
-
-  // Sunday food note
-  if (dayOfWeek === 6 || dayOfWeek === 0) {
-    plan48h.sections[0].steps.push({
-      action: "Food on Foot Sunday meal program — Schrader Blvd near Hollywood Blvd",
-      location: "Schrader Blvd near Hollywood Blvd",
-      phone: "(323) 465-5820",
-      estimatedTime: "30 minutes",
-      whatToSay: `"I'm here for the Sunday meal."`,
-      fallback: "Meals typically served 12pm-1:30pm. Arrive early.",
-      quickWin: true,
-    });
-  }
-
-  // 14-Day Stability Plan
-  const plan14d = {
-    sections: [
-      {
-        title: "Days 1-2: Immediate Stability",
-        goal: "Find safe shelter and regular meals",
-        steps: [
-          {
-            action: "Get connected to PATH Hollywood for shelter navigation",
-            location: "5627 Fernwood Ave, Hollywood, CA 90028",
-            phone: "(323) 960-3333",
-            goal: "Get a case manager assigned",
-            whoCanHelp: "PATH case managers",
-          },
-          {
-            action: "Visit The Center in Hollywood for meals, showers, and clothing",
-            location: "1020 N. Cole Ave, Hollywood, CA 90038",
-            phone: "(323) 993-7400",
-            goal: "Meet your basic needs while working on housing",
-            whoCanHelp: "Drop-in staff",
-          },
-        ],
-      },
-      {
-        title: "Days 3-5: Documents & ID",
-        goal: "Get your California ID and important documents",
-        steps: [
-          {
-            action: "Ask your case manager for a letter confirming your housing status",
-            location: "Your assigned case management office",
-            phone: "Ask your case manager",
-            goal: "Get the letter needed for ID fee waiver",
-            whoCanHelp: "Case manager at PATH or other assigned agency",
-          },
-          {
-            action: "Go to DMV at 803 N. Cole Ave with the letter — ask for form DL 937 fee waiver",
-            location: "803 N. Cole Ave, Hollywood, CA 90038",
-            phone: "(800) 777-0133",
-            goal: "Get your California ID card at no cost",
-            whoCanHelp: "DMV staff — tell them you need the homeless fee waiver",
-          },
-        ],
-      },
-      {
-        title: "Days 6-10: Case Management Enrollment",
-        goal: "Get enrolled in coordinated entry system",
-        steps: [
-          {
-            action: "Complete Coordinated Entry System (CES) assessment with your case manager",
-            location: "PATH Hollywood or assigned agency",
-            phone: "(323) 960-3333",
-            goal: "Get scored and placed on housing waitlist",
-            whoCanHelp: "PATH case manager or LAHSA 211",
-          },
-          {
-            action: "Enroll in any available job training or employment programs",
-            location: "PATH Hollywood employment services or Food on Foot Jobs program",
-            phone: "(323) 960-3333 or (323) 465-5820",
-            goal: "Start building income for housing",
-            whoCanHelp: "Employment case manager",
-          },
-        ],
-      },
-      {
-        title: "Days 11-14: Housing Waitlist & Income",
-        goal: "Active on housing lists and building stability",
-        steps: [
-          {
-            action: "Follow up on CES score and housing waitlist position",
-            location: "Your case management office",
-            phone: "Ask your case manager",
-            goal: "Know where you stand and what comes next",
-            whoCanHelp: "Case manager",
-          },
-          {
-            action: "Apply for General Relief, CalFresh, Medi-Cal if not already enrolled",
-            location: "DPSS office or online at benefitscal.com",
-            phone: "211 for help with applications",
-            goal: "Get income and food benefits while waiting for housing",
-            whoCanHelp: "Case manager, 211, DPSS",
-          },
-        ],
-      },
-    ],
-  };
-
-  return { plan48h, plan14d };
 }
 
 function generateScripts(triage: TriageResult, resources: HollywoodResource[]) {
@@ -427,7 +227,12 @@ function generateScripts(triage: TriageResult, resources: HollywoodResource[]) {
   return { userScript, phoneCard, outreachSummary };
 }
 
+const ownerToken = (req: Request) => (req.headers.cookie || "").split(";").map(s => s.trim()).find(s => s.startsWith("hp_owner="))?.slice(9) || "";
+
 export async function registerRoutes(server: Server, app: Express) {
+  app.use("/api", (_req, res, next) => { res.setHeader("Cache-Control", "no-store"); next(); });
+  app.get("/api/health", (_req, res) => res.json({ ok: true, environment: "local", planner: "rules-based" }));
+  app.get("/api/my-plans", (req, res) => res.json(ownerToken(req) ? storage.listOwned(ownerToken(req)) : []));
   // Get all resources
   app.get("/api/resources", (_req, res) => {
     res.json(hollywoodResources);
@@ -495,6 +300,9 @@ export async function registerRoutes(server: Server, app: Express) {
         outreachSummary: JSON.stringify(scripts.outreachSummary),
       });
 
+      const token = ownerToken(req) || newOwnerToken();
+      storage.bindOwner(session.id, token);
+      res.cookie("hp_owner", token, { httpOnly: true, sameSite: "strict", path: "/", maxAge: 30 * 86400000 });
       res.json({
         sessionId: session.id,
         triage,
@@ -517,12 +325,28 @@ export async function registerRoutes(server: Server, app: Express) {
 
   // Get session by ID
   app.get("/api/session/:id", (req, res) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(String(req.params.id));
+    if (!storage.owns(id, ownerToken(req))) return res.status(404).json({ error: "Saved plan not found in this browser" });
     const session = storage.getSession(id);
     if (!session) {
       return res.status(404).json({ error: "Session not found" });
     }
     const plan = storage.getActionPlanBySession(id);
-    res.json({ session, plan });
+    res.json({ session, plan, progress: storage.progress(id) });
   });
+  app.patch("/api/session/:id/progress", (req, res) => {
+    const id = Number(req.params.id);
+    if (!storage.owns(id, ownerToken(req))) return res.status(404).json({ error: "Plan not found" });
+    const { key, checked } = req.body;
+    if (typeof key !== "string" || !/^\d{1,6}$/.test(key) || typeof checked !== "boolean") return res.status(400).json({ error: "Invalid progress update" });
+    const progress = storage.progress(id);
+    if (Object.keys(progress).length >= 100 && !(key in progress)) return res.status(400).json({ error: "Progress limit reached" });
+    progress[key] = checked; storage.setProgress(id, progress); res.json({ progress });
+  });
+  app.delete("/api/session/:id", (req, res) => {
+    const id = Number(req.params.id);
+    if (!storage.owns(id, ownerToken(req))) return res.status(404).json({ error: "Plan not found" });
+    storage.deleteOwned(id); res.json({ ok: true });
+  });
+
 }

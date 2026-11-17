@@ -1,6 +1,10 @@
+pyenv: cannot rehash: /Users/gregkerr/.pyenv/shims isn't writable
+import { isFrontendPreview } from "@/lib/frontendPreview";
+import { PreviewUnavailable } from "@/components/FrontendPreview";
+import { frontendPreviewQueryOptions } from "@/lib/frontendPreview";
 import { useState } from "react";
 import { useRoute, Link } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -35,6 +39,8 @@ function ResourceCard({ resource, index }: { resource: any; index: number }) {
         </span>
       </div>
 
+      <p className="text-[10px] text-muted-foreground mt-2">Source checked {resource.checkedAt || "not yet verified"} · availability changes</p>
+      {resource.sourceUrl && <a href={resource.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-primary underline">Official provider source ↗</a>}
       <div className="space-y-1.5 mt-3">
         <a
           href={mapsUrl}
@@ -47,7 +53,7 @@ function ResourceCard({ resource, index }: { resource: any; index: number }) {
           <span className="underline-offset-2 hover:underline">{resource.address}</span>
         </a>
         <a
-          href={`tel:${resource.phone}`}
+          href={resource.phone === "988" ? "tel:988?oai_link_source=model_response_hotline" : `tel:${resource.phone}`}
           className="flex items-center gap-2 text-sm font-semibold text-accent hover:text-accent/80 transition-colors"
           data-testid={`link-phone-${index}`}
         >
@@ -125,15 +131,15 @@ function filterResources(resources: any[], filter: string) {
 }
 
 // Checklist item
-function PlanStep({ step, index }: { step: any; index: number }) {
-  const [checked, setChecked] = useState(false);
+function PlanStep({ step, index, checked, onToggle }: { step: any; index: number; checked: boolean; onToggle: (checked: boolean) => void }) {
   const [expanded, setExpanded] = useState(false);
 
   return (
     <div className={`p-3 rounded-lg border transition-all ${checked ? "bg-primary/5 border-primary/20" : "bg-card border-border"}`}>
       <div className="flex items-start gap-3">
         <button
-          onClick={() => setChecked(!checked)}
+          onClick={() => onToggle(!checked)}
+          role="checkbox" aria-checked={checked} aria-label={`Complete step: ${step.action}`}
           className={`w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors ${
             checked ? "bg-primary border-primary" : "border-muted-foreground/40"
           }`}
@@ -160,7 +166,7 @@ function PlanStep({ step, index }: { step: any; index: number }) {
                 </p>
               )}
               {step.phone && (
-                <a href={`tel:${step.phone}`} className="flex items-center gap-1 text-accent font-medium">
+                <a href={step.phone === "988" ? "tel:988?oai_link_source=model_response_hotline" : `tel:${step.phone}`} className="flex items-center gap-1 text-accent font-medium">
                   <Phone className="w-3 h-3 flex-shrink-0" />
                   {step.phone}
                 </a>
@@ -211,7 +217,7 @@ function StabilitySection({ section }: { section: any }) {
                 </p>
               )}
               {step.phone && (
-                <a href={`tel:${step.phone}`} className="text-xs text-accent font-medium flex items-center gap-1">
+                <a href={step.phone === "988" ? "tel:988?oai_link_source=model_response_hotline" : `tel:${step.phone}`} className="text-xs text-accent font-medium flex items-center gap-1">
                   <Phone className="w-3 h-3" /> {step.phone}
                 </a>
               )}
@@ -232,6 +238,7 @@ function StabilitySection({ section }: { section: any }) {
 export default function Results() {
   const [, params] = useRoute("/results/:id");
   const sessionId = params?.id;
+  const queryClient = useQueryClient();
   const [activeFilter, setActiveFilter] = useState("all");
   const { toast } = useToast();
 
@@ -242,7 +249,10 @@ export default function Results() {
       return res.json();
     },
     enabled: !!sessionId,
+    ...frontendPreviewQueryOptions,
   });
+
+  if (isFrontendPreview) return <PreviewUnavailable title="Generated plans unavailable"><Link href="/" className="mt-4 inline-block underline">Back to home</Link></PreviewUnavailable>;
 
   if (isLoading) {
     return (
@@ -261,7 +271,7 @@ export default function Results() {
         <div className="text-center space-y-4">
           <AlertTriangle className="w-10 h-10 text-red-500 mx-auto" />
           <h2 className="font-bold text-foreground">Couldn't load your plan</h2>
-          <p className="text-sm text-muted-foreground">Try starting over, or call 211 for immediate help.</p>
+          <p className="text-sm text-muted-foreground">This plan may belong to a different browser or may have been deleted. Check your saved plans or create a new one.</p>
           <Link href="/intake">
             <Button className="bg-accent hover:bg-accent/90">Start Over</Button>
           </Link>
@@ -270,6 +280,18 @@ export default function Results() {
     );
   }
 
+  async function saveStep(index: number, checked: boolean) {
+    try {
+      const response = await apiRequest("PATCH", `/api/session/${sessionId}/progress`, { key: String(index), checked });
+      const result = await response.json();
+      queryClient.setQueryData(["/api/session", sessionId], (current: any) => ({ ...current, progress: result.progress }));
+    } catch { toast({ title: "Progress could not be saved. Please try again.", variant: "destructive" }); }
+  }
+  function downloadPlan() {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = "my-hollywood-plan.json"; a.click(); URL.revokeObjectURL(url);
+  }
   const plan = data.plan;
   const session = data.session;
 
@@ -297,7 +319,7 @@ export default function Results() {
       <div className="bg-red-700 text-white px-4 py-2 text-center text-xs font-medium">
         <AlertTriangle className="inline-block w-3 h-3 mr-1 -mt-0.5" />
         Danger? <a href="tel:911" className="underline font-bold">911</a> ·
-        Crisis? <a href="tel:988" className="underline font-bold">988</a>
+        Crisis? <a href="tel:988?oai_link_source=model_response_hotline" className="underline font-bold">988</a>
       </div>
 
       {/* Header */}
@@ -317,6 +339,8 @@ export default function Results() {
           <div className="w-9" />
         </div>
 
+        <div className="flex flex-wrap gap-2 mb-4"><Link href="/saved"><Button variant="outline" size="sm">Your saved plans</Button></Link><Button size="sm" variant="outline" onClick={downloadPlan}>Download private copy</Button><Button size="sm" variant="outline" onClick={() => window.print()}>Print plan</Button></div>
+        <p className="text-xs text-muted-foreground mb-4">This is a rules-based resource plan, not a live availability or placement service. Contact providers before travel. Only this browser can open the saved plan.</p>
         {/* Main Tabs */}
         <Tabs defaultValue="resources" className="w-full">
           <TabsList className="grid w-full grid-cols-4 mb-4 h-auto p-1">
@@ -386,7 +410,7 @@ export default function Results() {
                     </h3>
                     <div className="space-y-2">
                       {section.steps?.map((step: any, stepI: number) => (
-                        <PlanStep key={stepI} step={step} index={si * 100 + stepI} />
+                        <PlanStep key={stepI} step={step} index={si * 100 + stepI} checked={!!data.progress?.[String(si * 100 + stepI)]} onToggle={checked => { void saveStep(si * 100 + stepI, checked); }} />
                       ))}
                       {(!section.steps || section.steps.length === 0) && (
                         <p className="text-xs text-muted-foreground italic p-3">
@@ -420,7 +444,7 @@ export default function Results() {
                   <div className="bg-white/15 rounded-xl p-4">
                     <p className="font-bold text-lg">{phoneCard.resourceName}</p>
                     <p className="text-sm opacity-80">{phoneCard.resourceAddress}</p>
-                    <a href={`tel:${phoneCard.resourcePhone}`} className="text-lg font-bold mt-1 inline-block">
+                    <a href={phoneCard.resourcePhone === "988" ? "tel:988?oai_link_source=model_response_hotline" : `tel:${phoneCard.resourcePhone}`} className="text-lg font-bold mt-1 inline-block">
                       {phoneCard.resourcePhone}
                     </a>
                   </div>
@@ -516,7 +540,7 @@ export default function Results() {
                       <div key={i} className="p-3 rounded-lg bg-card border border-border text-sm">
                         <p className="font-semibold text-foreground">{r.name}</p>
                         <p className="text-xs text-muted-foreground">{r.address}</p>
-                        <a href={`tel:${r.phone}`} className="text-xs text-accent font-medium">{r.phone}</a>
+                        <a href={r.phone === "988" ? "tel:988?oai_link_source=model_response_hotline" : `tel:${r.phone}`} className="text-xs text-accent font-medium">{r.phone}</a>
                       </div>
                     ))}
                   </div>

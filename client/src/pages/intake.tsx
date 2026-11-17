@@ -1,3 +1,5 @@
+pyenv: cannot rehash: /Users/gregkerr/.pyenv/shims isn't writable
+import { isFrontendPreview } from "@/lib/frontendPreview";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
@@ -82,6 +84,7 @@ export default function Intake() {
   };
 
   const handleNext = () => {
+    if (isFrontendPreview) return;
     if (step === 4) {
       setStep(5);
       submitMutation.mutate();
@@ -111,11 +114,12 @@ export default function Intake() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
+      <p className="bg-primary/5 px-4 py-3 text-xs text-center text-primary">Use a nickname and approximate location. Your plan and intake details are saved on this local server for this browser. You can delete them from Saved plans.</p>
       {/* Safety Banner */}
       <div className="bg-red-700 text-white px-4 py-2 text-center text-xs font-medium">
         <AlertTriangle className="inline-block w-3 h-3 mr-1 -mt-0.5" />
         Danger? Call <a href="tel:911" className="underline font-bold">911</a> ·
-        Crisis? Call <a href="tel:988" className="underline font-bold">988</a>
+        Crisis? Call <a href="tel:988?oai_link_source=model_response_hotline" className="underline font-bold">988</a>
       </div>
 
       {/* Progress */}
@@ -143,10 +147,10 @@ export default function Intake() {
                 What's your first name or a nickname?
               </h2>
               <p className="text-sm text-muted-foreground">
-                We just need something to call you. A nickname is fine.
+                {isFrontendPreview ? "Intake is unavailable in this preview. No information can be submitted." : "We just need something to call you. A nickname is fine."}
               </p>
             </div>
-            <Input
+            <Input disabled={isFrontendPreview}
               type="text"
               placeholder="Your name or nickname"
               value={alias}
@@ -169,7 +173,7 @@ export default function Intake() {
                 Cross streets or a nearby landmark in Hollywood. This helps us find places close to you.
               </p>
             </div>
-            <Input
+            <Input disabled={isFrontendPreview}
               type="text"
               placeholder="e.g. Hollywood & Vine, near the Metro station"
               value={location}
@@ -272,7 +276,7 @@ export default function Intake() {
                   <p className="text-sm text-muted-foreground mb-4">
                     Please try again. If this keeps happening, call 211 for immediate help.
                   </p>
-                  <Button onClick={() => submitMutation.mutate()} className="bg-accent hover:bg-accent/90" data-testid="button-retry">
+                  <Button disabled={isFrontendPreview} onClick={() => submitMutation.mutate()} className="bg-accent hover:bg-accent/90" data-testid="button-retry">
                     Try Again
                   </Button>
                 </div>
@@ -289,6 +293,7 @@ export default function Intake() {
                 variant="ghost"
                 onClick={handleNext}
                 className="flex-1 py-6 rounded-xl text-muted-foreground"
+                disabled={isFrontendPreview}
                 data-testid="button-skip"
               >
                 Skip
@@ -296,7 +301,7 @@ export default function Intake() {
             )}
             <Button
               onClick={handleNext}
-              disabled={!canAdvance()}
+              disabled={isFrontendPreview || !canAdvance()}
               className="flex-1 bg-accent hover:bg-accent/90 text-white py-6 rounded-xl text-base font-semibold disabled:opacity-40"
               data-testid="button-next"
             >

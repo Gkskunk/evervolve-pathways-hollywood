@@ -1,3 +1,4 @@
+pyenv: cannot rehash: /Users/gregkerr/.pyenv/shims isn't writable
 import { Link } from "wouter";
 import { Phone, Shield, Heart, MapPin, ArrowRight, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,11 +10,11 @@ export default function Landing() {
       <div className="bg-red-700 text-white px-4 py-2.5 text-center text-sm font-medium">
         <AlertTriangle className="inline-block w-4 h-4 mr-1.5 -mt-0.5" />
         If you are in immediate danger, call <a href="tel:911" className="underline font-bold">911</a>.
-        Mental health crisis: call or text <a href="tel:988" className="underline font-bold">988</a>.
+        Mental health crisis: call or text <a href="tel:988?oai_link_source=model_response_hotline" className="underline font-bold">988</a>.
       </div>
 
       {/* Header */}
-      <header className="px-4 py-4 flex items-center justify-between max-w-5xl mx-auto">
+      <header className="px-4 py-4 flex flex-wrap gap-2 items-center justify-between max-w-5xl mx-auto">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-label="Evervolve Pathways logo">
@@ -31,6 +32,7 @@ export default function Landing() {
             Outreach Workers
           </Button>
         </Link>
+        <Link href="/saved"><Button variant="ghost" size="sm">Saved plans</Button></Link>
       </header>
 
       {/* Hero */}
@@ -46,7 +48,7 @@ export default function Landing() {
         </h1>
         <p className="text-lg text-muted-foreground mb-8 max-w-lg mx-auto leading-relaxed">
           Tell us what you need. We'll find the best help near you in Hollywood
-          and make a step-by-step plan — in about 2 minutes.
+          and prepare a practical resource checklist. Confirm availability directly with each provider.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-3 justify-center mb-12">
@@ -72,6 +74,7 @@ export default function Landing() {
           </Link>
         </div>
 
+        <p className="text-xs text-muted-foreground mb-8">Rules-based planning · No live shelter capacity · Saved plans are private to this browser</p>
         {/* What we help with */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto mb-16">
           {[
@@ -120,7 +123,7 @@ export default function Landing() {
                 <div className="text-xs text-muted-foreground">24/7 shelter, food, and services in LA County</div>
               </div>
             </a>
-            <a href="tel:988" className="flex items-center gap-3 p-3 rounded-lg bg-background hover:bg-card transition-colors" data-testid="link-call-988">
+            <a href="tel:988?oai_link_source=model_response_hotline" className="flex items-center gap-3 p-3 rounded-lg bg-background hover:bg-card transition-colors" data-testid="link-call-988">
               <Heart className="w-5 h-5 text-red-600 flex-shrink-0" />
               <div>
                 <div className="font-semibold text-foreground">Call or text 988</div>

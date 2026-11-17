@@ -1,6 +1,8 @@
+pyenv: cannot rehash: /Users/gregkerr/.pyenv/shims isn't writable
+import { requireBackend, frontendPreviewQueryOptions } from "./frontendPreview";
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
 
-const API_BASE = ".";
+const API_BASE = "";
 
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
@@ -14,7 +16,8 @@ export async function apiRequest(
   url: string,
   data?: unknown | undefined,
 ): Promise<Response> {
-  const res = await fetch(`${API_BASE}${url}`, {
+  requireBackend();
+  const res = await fetch(`${API_BASE}/${url.replace(/^\.?\//, "")}`, {
     method,
     headers: data ? { "Content-Type": "application/json" } : {},
     body: data ? JSON.stringify(data) : undefined,
@@ -30,6 +33,7 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
+    requireBackend();
     const path = queryKey.join("/").replace(/\/\/+/g, "/");
     const res = await fetch(`${API_BASE}${path}`);
 
@@ -49,6 +53,7 @@ export const queryClient = new QueryClient({
       refetchOnWindowFocus: false,
       staleTime: Infinity,
       retry: false,
+      ...frontendPreviewQueryOptions,
     },
     mutations: {
       retry: false,
