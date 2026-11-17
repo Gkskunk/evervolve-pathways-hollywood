@@ -31,6 +31,9 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <div className="sticky top-0 z-50"><FrontendPreviewBanner /></div>
       <AppRouter />
+      <footer className="px-4 py-4 text-center text-sm text-muted-foreground">
+        <a href="/agent-access.html" className="underline">Agent access</a>
+      </footer>
       <Toaster />
     </QueryClientProvider>
   );
