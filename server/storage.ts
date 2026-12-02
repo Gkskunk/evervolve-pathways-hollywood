@@ -1,4 +1,3 @@
-pyenv: cannot rehash: /Users/gregkerr/.pyenv/shims isn't writable
 import { sessions, actionPlans, type Session, type InsertSession, type ActionPlan, type InsertActionPlan } from "@shared/schema";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import Database from "better-sqlite3";

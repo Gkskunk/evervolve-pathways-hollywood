@@ -1,4 +1,3 @@
-pyenv: cannot rehash: /Users/gregkerr/.pyenv/shims isn't writable
 import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";

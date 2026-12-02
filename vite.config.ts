@@ -1,11 +1,13 @@
-pyenv: cannot rehash: /Users/gregkerr/.pyenv/shims isn't writable
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
-import { cliDiscoveryPlugin } from "../packages/wao-cli/discovery.mjs";
+import { existsSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 
-export default defineConfig({
-  plugins: [react(), cliDiscoveryPlugin("hollywood-pathways", process.env.VITE_FRONTEND_PREVIEW === "true" ? "preview" : "local")],
+const discovery = path.resolve(import.meta.dirname, "../packages/wao-cli/discovery.mjs");
+
+export default defineConfig(async () => ({
+  plugins: [react(), ...(existsSync(discovery) ? [(await import(pathToFileURL(discovery).href)).cliDiscoveryPlugin("hollywood-pathways", process.env.VITE_FRONTEND_PREVIEW === "true" ? "preview" : "local")] : [])],
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "client", "src"),
@@ -25,4 +27,4 @@ export default defineConfig({
       deny: ["**/.*"],
     },
   },
-});
+}));

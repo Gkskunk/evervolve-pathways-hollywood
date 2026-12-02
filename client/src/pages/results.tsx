@@ -1,4 +1,3 @@
-pyenv: cannot rehash: /Users/gregkerr/.pyenv/shims isn't writable
 import { isFrontendPreview } from "@/lib/frontendPreview";
 import { PreviewUnavailable } from "@/components/FrontendPreview";
 import { frontendPreviewQueryOptions } from "@/lib/frontendPreview";
@@ -42,7 +41,7 @@ function ResourceCard({ resource, index }: { resource: any; index: number }) {
       <p className="text-[10px] text-muted-foreground mt-2">Source checked {resource.checkedAt || "not yet verified"} · availability changes</p>
       {resource.sourceUrl && <a href={resource.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-primary underline">Official provider source ↗</a>}
       <div className="space-y-1.5 mt-3">
-        <a
+        {resource.address && (<a
           href={mapsUrl}
           target="_blank"
           rel="noopener noreferrer"
@@ -51,15 +50,15 @@ function ResourceCard({ resource, index }: { resource: any; index: number }) {
         >
           <MapPin className="w-4 h-4 flex-shrink-0 mt-0.5" />
           <span className="underline-offset-2 hover:underline">{resource.address}</span>
-        </a>
-        <a
-          href={resource.phone === "988" ? "tel:988?oai_link_source=model_response_hotline" : `tel:${resource.phone}`}
+        </a>)}
+        {resource.phone && (<a
+          href={`tel:${resource.phone}`}
           className="flex items-center gap-2 text-sm font-semibold text-accent hover:text-accent/80 transition-colors"
           data-testid={`link-phone-${index}`}
         >
           <Phone className="w-4 h-4 flex-shrink-0" />
           <span>{resource.phone}</span>
-        </a>
+        </a>)}
         {resource.hours && (
           <div className="flex items-start gap-2 text-sm text-muted-foreground">
             <Clock className="w-4 h-4 flex-shrink-0 mt-0.5" />
@@ -166,7 +165,7 @@ function PlanStep({ step, index, checked, onToggle }: { step: any; index: number
                 </p>
               )}
               {step.phone && (
-                <a href={step.phone === "988" ? "tel:988?oai_link_source=model_response_hotline" : `tel:${step.phone}`} className="flex items-center gap-1 text-accent font-medium">
+                <a href={`tel:${step.phone}`} className="flex items-center gap-1 text-accent font-medium">
                   <Phone className="w-3 h-3 flex-shrink-0" />
                   {step.phone}
                 </a>
@@ -217,7 +216,7 @@ function StabilitySection({ section }: { section: any }) {
                 </p>
               )}
               {step.phone && (
-                <a href={step.phone === "988" ? "tel:988?oai_link_source=model_response_hotline" : `tel:${step.phone}`} className="text-xs text-accent font-medium flex items-center gap-1">
+                <a href={`tel:${step.phone}`} className="text-xs text-accent font-medium flex items-center gap-1">
                   <Phone className="w-3 h-3" /> {step.phone}
                 </a>
               )}
@@ -319,7 +318,7 @@ export default function Results() {
       <div className="bg-red-700 text-white px-4 py-2 text-center text-xs font-medium">
         <AlertTriangle className="inline-block w-3 h-3 mr-1 -mt-0.5" />
         Danger? <a href="tel:911" className="underline font-bold">911</a> ·
-        Crisis? <a href="tel:988?oai_link_source=model_response_hotline" className="underline font-bold">988</a>
+        Crisis? <a href="tel:988" className="underline font-bold">988</a>
       </div>
 
       {/* Header */}
@@ -444,7 +443,7 @@ export default function Results() {
                   <div className="bg-white/15 rounded-xl p-4">
                     <p className="font-bold text-lg">{phoneCard.resourceName}</p>
                     <p className="text-sm opacity-80">{phoneCard.resourceAddress}</p>
-                    <a href={phoneCard.resourcePhone === "988" ? "tel:988?oai_link_source=model_response_hotline" : `tel:${phoneCard.resourcePhone}`} className="text-lg font-bold mt-1 inline-block">
+                    <a href={`tel:${phoneCard.resourcePhone}`} className="text-lg font-bold mt-1 inline-block">
                       {phoneCard.resourcePhone}
                     </a>
                   </div>
@@ -540,7 +539,7 @@ export default function Results() {
                       <div key={i} className="p-3 rounded-lg bg-card border border-border text-sm">
                         <p className="font-semibold text-foreground">{r.name}</p>
                         <p className="text-xs text-muted-foreground">{r.address}</p>
-                        <a href={r.phone === "988" ? "tel:988?oai_link_source=model_response_hotline" : `tel:${r.phone}`} className="text-xs text-accent font-medium">{r.phone}</a>
+                        <a href={`tel:${r.phone}`} className="text-xs text-accent font-medium">{r.phone}</a>
                       </div>
                     ))}
                   </div>

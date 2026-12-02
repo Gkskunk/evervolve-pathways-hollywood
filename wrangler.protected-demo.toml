@@ -1,0 +1,19 @@
+name = "evervolve-pathways-hollywood-demo"
+main = "protected-demo/entry.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[assets]
+directory = "dist/protected-demo"
+binding = "ASSETS"
+run_worker_first = true
+
+[[services]]
+binding = "PHX"
+service = "wao-demo"
+
+[[d1_databases]]
+binding = "PLANS"
+database_name = "hollywood-pathways-demo-plans"
+database_id = "ae87cdd0-cb00-4799-8e87-891f5ac93aed"

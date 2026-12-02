@@ -1,8 +1,7 @@
-pyenv: cannot rehash: /Users/gregkerr/.pyenv/shims isn't writable
 import { isFrontendPreview } from "@/lib/frontendPreview";
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,9 +47,12 @@ export default function Intake() {
   const [selectedNeeds, setSelectedNeeds] = useState<string[]>([]);
   const [selectedBarriers, setSelectedBarriers] = useState<string[]>([]);
 
+  const [requestId] = useState(() => crypto.randomUUID());
+  const queryClient = useQueryClient();
   const submitMutation = useMutation({
     mutationFn: async () => {
       const res = await apiRequest("POST", "./api/intake", {
+        requestId,
         alias,
         location,
         immediateNeeds: selectedNeeds,
@@ -59,6 +61,7 @@ export default function Intake() {
       return res.json();
     },
     onSuccess: (data) => {
+      void queryClient.invalidateQueries({queryKey:["/api/my-plans"]});
       navigate(`/results/${data.sessionId}`);
     },
   });
@@ -114,7 +117,7 @@ export default function Intake() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <p className="bg-primary/5 px-4 py-3 text-xs text-center text-primary">Use a nickname and approximate location. Your plan and intake details are saved on this local server for this browser. You can delete them from Saved plans.</p>
+      <p className="bg-primary/5 px-4 py-3 text-xs text-center text-primary">Use a demonstration nickname and a neighborhood. This browser can reopen a saved plan for 30 days. Anyone using the same browser profile can open its saved plans.</p>
       {/* Safety Banner */}
       <div className="bg-red-700 text-white px-4 py-2 text-center text-xs font-medium">
         <AlertTriangle className="inline-block w-3 h-3 mr-1 -mt-0.5" />

@@ -1,4 +1,3 @@
-pyenv: cannot rehash: /Users/gregkerr/.pyenv/shims isn't writable
 import { isFrontendPreview } from "@/lib/frontendPreview";
 import { frontendPreviewQueryOptions } from "@/lib/frontendPreview";
 import { useState } from "react";
@@ -55,7 +54,7 @@ function DashboardResourceCard({ resource }: { resource: any }) {
         </div>
 
         <div className="space-y-1.5">
-          <a
+          {resource.address && (<a
             href={mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
@@ -64,15 +63,15 @@ function DashboardResourceCard({ resource }: { resource: any }) {
             <MapPin className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
             <span className="hover:underline">{resource.address}</span>
             <ExternalLink className="w-3 h-3 flex-shrink-0 mt-0.5 opacity-50" />
-          </a>
-          <a
-            href={resource.phone === "988" ? "tel:988?oai_link_source=model_response_hotline" : `tel:${resource.phone}`}
+          </a>)}
+          {resource.phone && (<a
+            href={`tel:${resource.phone}`}
             className="flex items-center gap-2 text-xs font-semibold text-accent"
           >
             <Phone className="w-3.5 h-3.5 flex-shrink-0" />
             {resource.phone}
             {resource.hotline && <span className="text-muted-foreground font-normal">/ {resource.hotline}</span>}
-          </a>
+          </a>)}
           {resource.hours && (
             <div className="flex items-start gap-2 text-xs text-muted-foreground">
               <Clock className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
@@ -123,7 +122,6 @@ function DashboardResourceCard({ resource }: { resource: any }) {
 }
 
 export default function Dashboard() {
-  const [includeUnverified, setIncludeUnverified] = useState(false);
   const [activeFilter, setActiveFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -137,7 +135,7 @@ export default function Dashboard() {
   });
 
   // Filter resources
-  let displayed = resources.filter(r => includeUnverified || r.verified !== false);
+  let displayed = resources.filter(r => r.verified !== false);
   if (activeFilter !== "all") {
     const types = activeFilter.split(",");
     displayed = displayed.filter((r: any) => r.type?.some((t: string) => types.includes(t)));
@@ -191,7 +189,7 @@ export default function Dashboard() {
               <div className="text-[10px] opacity-80">LA County 24/7</div>
             </div>
           </a>
-          <a href="tel:988?oai_link_source=model_response_hotline" className="flex items-center gap-3 p-3 rounded-xl bg-red-700 text-white" data-testid="quick-call-988">
+          <a href="tel:988" className="flex items-center gap-3 p-3 rounded-xl bg-red-700 text-white" data-testid="quick-call-988">
             <Heart className="w-5 h-5 flex-shrink-0" />
             <div>
               <div className="font-bold text-sm">988</div>
@@ -200,7 +198,7 @@ export default function Dashboard() {
           </a>
         </div>
 
-        <div className="bg-primary/5 border border-primary/15 rounded-xl p-4 mb-5 text-sm"><strong>Provider sources, not live availability.</strong><p className="text-xs mt-1 text-muted-foreground">Source-checked listings are shown by default. Contact providers to confirm hours, eligibility and capacity. Imported listings remain available for review.</p><label className="flex items-center gap-2 text-xs mt-3"><input type="checkbox" checked={includeUnverified} onChange={e => setIncludeUnverified(e.target.checked)} />Include imported listings awaiting verification</label></div>
+        <div className="bg-primary/5 border border-primary/15 rounded-xl p-4 mb-5 text-sm"><strong>Provider directory</strong><p className="text-xs mt-1 text-muted-foreground">Open the provider source to confirm current service hours, eligibility and availability.</p></div>
         {/* Search */}
         <div className="relative mb-4">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />

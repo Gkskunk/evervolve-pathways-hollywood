@@ -1,4 +1,3 @@
-pyenv: cannot rehash: /Users/gregkerr/.pyenv/shims isn't writable
 import { Switch, Route, Router } from "wouter";
 import { useHashLocation } from "wouter/use-hash-location";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -33,7 +32,7 @@ function App() {
       <div className="sticky top-0 z-50"><FrontendPreviewBanner /></div>
       <AppRouter />
       <footer className="px-4 py-4 text-center text-sm text-muted-foreground">
-        <a href="/agent-access.html" className="underline">Agent access</a>
+        <a href="/wao-cli.json" className="underline">Agent access</a>
       </footer>
       <Toaster />
     </QueryClientProvider>
