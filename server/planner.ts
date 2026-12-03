@@ -87,9 +87,7 @@ function runNavigatorAgent(triage: TriageResult, hollywoodResources: HollywoodRe
   // Shelter tonight
   if (triage.topNeeds.includes("shelter_tonight")) {
     addResource("path-hollywood");
-    addResource("salvation-army-hollywood");
     addResource("lahsa");
-    addResource("lodi-place");
   }
 
   // Food now

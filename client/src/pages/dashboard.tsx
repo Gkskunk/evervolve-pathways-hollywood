@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 const TYPE_FILTERS = [
   { key: "all", label: "All Resources" },
   { key: "emergency_shelter,shelter_navigation,bridge_housing,youth_shelter", label: "Shelter" },
-  { key: "meals", label: "Food" },
+  { key: "meals,food_pantry", label: "Food" },
   { key: "drop-in,resource_hub", label: "Drop-in" },
   { key: "case_management", label: "Case Management" },
   { key: "mental_health,mental_health_crisis,suicide_prevention", label: "Mental Health" },

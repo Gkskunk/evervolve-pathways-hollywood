@@ -168,5 +168,80 @@
     "notes": "Check the field office page for available services and appointments. The number is statewide DMV customer service.",
     "priority_flags": [],
     "contactSourceUrl": "https://www.dmv.ca.gov/portal/contacting-dmv/"
+  },
+  {
+    "id": "salvation-army-hollywood",
+    "name": "Salvation Army Hollywood Temple Food Pantry",
+    "type": [
+      "food_pantry"
+    ],
+    "phone": "323-960-0640",
+    "address": "5941 Hollywood Blvd, Los Angeles, CA 90028",
+    "sourceUrl": "https://www.salvationarmyusa.org/ca/los-angeles/hollywood-boulevard-corps/hunger/",
+    "contactSourceUrl": "https://www.salvationarmyusa.org/ca/los-angeles/hollywood-boulevard-corps/",
+    "hours": "Thursday, Pacific time. Ages 60 and older, 9 to 11:30 a.m. Adults and families, 11:30 a.m. to 1 p.m.",
+    "notes": "The Hollywood Temple Corps Community Center distributes groceries. Call the center to confirm the next distribution before traveling.",
+    "checkedAt": "2026-12-03",
+    "verified": true,
+    "priority_flags": []
+  },
+  {
+    "id": "hollywood-4wrd",
+    "name": "Hollywood 4WRD Homelessness Help Sheet",
+    "type": [
+      "community_information"
+    ],
+    "phone": "",
+    "address": "",
+    "sourceUrl": "https://www.hollywood4wrd.org/blog/hollywood-4wrds-homelessness-help-sheet",
+    "notes": "Open the coalition’s help sheet for local homelessness contacts. For a City CIRCLE dispatch request, use the separate CIRCLE listing.",
+    "checkedAt": "2026-12-03",
+    "verified": true,
+    "priority_flags": []
+  },
+  {
+    "id": "la-circle-hollywood",
+    "name": "City of Los Angeles CIRCLE outreach in Hollywood",
+    "type": [
+      "street_outreach"
+    ],
+    "phone": "877-275-5273",
+    "address": "",
+    "sourceUrl": "https://cd4.lacity.gov/initiative/public-safety/",
+    "contactSourceUrl": "https://mayor.lacity.gov/sites/g/files/wph2066/files/2024-01/CIRCLE_FAQ_English_Spanish_Jan%202024.pdf",
+    "hours": "24 hours daily",
+    "notes": "For a non-urgent situation involving an unhoused person, choose non-emergency dispatch and ask for the CIRCLE unarmed response team. The dispatcher checks eligibility and coverage.",
+    "checkedAt": "2026-12-03",
+    "verified": true,
+    "priority_flags": []
+  },
+  {
+    "id": "hollywood-police",
+    "name": "LAPD Hollywood Area Front Desk",
+    "type": [
+      "public_information"
+    ],
+    "phone": "213-972-2971",
+    "address": "1358 N Wilcox Avenue, Hollywood, CA 90028",
+    "sourceUrl": "https://www.lapdonline.org/lapd-contact/west-bureau/hollywood-community-police-station/",
+    "notes": "The station front desk answers general inquiries.",
+    "checkedAt": "2026-12-03",
+    "verified": true,
+    "priority_flags": []
+  },
+  {
+    "id": "lodi-place",
+    "name": "Lodi Place Bridge Housing",
+    "type": [
+      "housing_program_information"
+    ],
+    "phone": "",
+    "address": "",
+    "sourceUrl": "https://cityclerk.lacity.org/onlinedocs/2023/23-1022-s40_rpt_cao_8-21-26.pdf#page=18",
+    "contactSourceUrl": "https://www.211la.org/unhoused-services",
+    "notes": "The City lists Lodi Place as an interim housing program. Direct intake and bed availability are unconfirmed. Call 211 LA for current shelter referral options before traveling.",
+    "checkedAt": "2026-12-03",
+    "verified": true,
+    "priority_flags": []
   }
 ]
