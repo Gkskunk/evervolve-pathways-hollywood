@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "strict": true, "target": "ES2022", "module": "ESNext",
+    "moduleResolution": "bundler", "resolveJsonModule": true,
+    "jsx": "react-jsx", "skipLibCheck": true, "noEmit": true,
+    "paths": { "@shared/*": ["./shared/*"] }
+  },
+  "include": ["client/src","server","shared","test","vite.config.ts"]
+}

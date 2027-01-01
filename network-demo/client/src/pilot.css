@@ -1,0 +1,52 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f7f8f5;color:#163932;font:1rem/1.6 "Plus Jakarta Sans Variable",sans-serif}
+.wrap{width:min(1080px,92%);margin:auto}
+header,article{background:white}
+.brand,nav,aside .wrap,.filters,.place,footer,.button{display:flex;align-items:center;flex-wrap:wrap;gap:1rem}
+.brand{padding-top:1.2rem;font-size:1.24rem;font-weight:800;gap:.5rem}
+.brand svg{color:#087460}
+small{margin-left:auto;font-size:.72rem;letter-spacing:.1em}
+nav{gap:0 1.6rem;margin-top:.55rem}
+a{color:#075e55;text-underline-offset:4px;font-weight:700}
+nav a{padding:.65rem 0;text-decoration:none;border-bottom:3px solid transparent}
+nav a[aria-current]{border-color:#087460}
+aside{background:#143f38;color:white}
+aside .wrap{gap:.4rem 2rem;padding:.8rem 0}
+aside a{color:#fff3be}
+main{padding:1.5rem 0 5rem;overflow-wrap:anywhere}
+main:focus{outline:none}
+h1{font:700 clamp(2rem,5vw,3.6rem)/1.12 "Source Serif 4 Variable",serif;letter-spacing:-.035em;margin:1.5rem 0 .6rem}
+h2{font-size:1.3rem;margin:2rem 0 .4rem}
+h3,article h2{font-size:1.2rem;margin:.4rem 0}
+p{margin:.2rem 0 1rem}
+.note,footer{color:#465f59;font-size:.9rem}
+.filters{background:#e1eee7;padding:1.2rem;align-items:end;border-radius:12px;margin:1.6rem 0}
+label{flex:1 1 190px;min-width:0;font-weight:700}
+button,select,.button{font:inherit;border:1px solid #55796c;border-radius:7px;padding:.65rem .9rem;min-height:48px;cursor:pointer;max-width:100%}
+select{display:block;width:100%;margin-top:.35rem;background:white;color:inherit}
+button,.button{background:#075e50;color:white;text-decoration:none;font-weight:700;width:fit-content;gap:.6rem}
+button:hover,.button:hover{background:#143f38}
+button:disabled{background:#536661;cursor:default}
+button+button{margin-left:.5rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:1rem}
+article{border:1px solid #cddbd5;padding:1.2rem;border-radius:12px;display:flex;flex-direction:column;align-items:flex-start}
+article+article:not(.grid article),.reset{margin-top:1rem}
+article,footer span,.card section{min-width:0;max-width:100%;overflow-wrap:anywhere}
+footer{margin-top:auto}
+.card{white-space:pre-line;gap:1rem;max-width:46rem}
+.actions{display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0}
+@media(max-width:760px){.filters label{flex-basis:100%}}
+@media print{
+  @page{margin:14mm}
+  body{background:white;color:black;font:11pt/1.35 sans-serif}
+  body:has(.card) :is(header,aside,.skip,main>p,main>h1,.actions){display:none}
+  main.wrap,.card{padding:0;width:100%;max-width:none;border:0;display:block}
+  .card section{break-inside:avoid;margin-bottom:10pt}
+  .card h2{font-size:13pt}
+}
+.place{font-size:.88rem;font-weight:700;gap:.3rem;color:#186455}
+footer{width:100%;justify-content:space-between;border-top:1px solid #dce5df;margin-top:1rem;padding-top:.5rem;gap:.2rem}
+footer a{display:flex;align-items:center;min-height:44px}
+:focus-visible{outline:3px solid #b05700;outline-offset:3px}
+.skip:not(:focus){position:absolute;left:-200vw}
+@media(max-width:560px){nav{gap:0 1rem;font-size:.92rem}aside .wrap{font-size:.9rem}main{padding-top:1rem}.filters{padding:1rem}.brand{font-size:1.06rem}small{font-size:.64rem}}
