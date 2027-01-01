@@ -1,0 +1,60 @@
+// Optional local smoke test. Use an existing Playwright installation, not a CDN.
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+const origin = "http://127.0.0.1:" + (process.env.PORT || 34173);
+
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    const bad = [];
+    page.on("pageerror", e => bad.push(e.message));
+    await page.route("**/*", route => {
+      const r = route.request();
+      if (new URL(r.url()).origin !== origin || r.method() !== "GET" || r.url().includes("?")) {
+        bad.push(r.method() + " unexpected request");
+        return route.abort();
+      }
+      return route.continue();
+    });
+    const layout = async () => {
+      await page.evaluate(() => document.fonts.ready);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    };
+    for (const width of [320,390,768,1280]) {
+      await page.setViewportSize({width,height:800});
+      await page.goto(origin + "/");
+      await page.getByText("No bed confirmed tonight.").waitFor();
+      await layout();
+      const cards = page.locator("article");
+      assert.equal(await cards.count(),2);
+      assert.doesNotMatch((await cards.allInnerTexts()).join(" "),/Hollywood Hub|548-6047/);
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Enter");
+      assert.equal(await page.evaluate(()=>document.activeElement.id),"main");
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Tab");
+      assert.equal(await page.evaluate(()=>document.activeElement.value),"shelter");
+      await page.keyboard.type("Weekday");
+      assert.equal(await page.evaluate(()=>document.activeElement.value),"housing_navigation");
+      await page.getByText("Hollywood Hub",{exact:true}).waitFor({timeout:2500});
+      await layout();
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.type("Routine");
+      assert.match(await cards.first().innerText(),/Saban/);
+      assert.doesNotMatch((await cards.allInnerTexts()).join(" "),/988/);
+      await page.locator("nav a[href=\"#/card\"]").click();
+      await page.locator(".card").waitFor();
+      await layout();
+      await page.emulateMedia({media:"print"});
+      assert.equal(await page.locator("header:visible,aside:visible,button:visible,.actions:visible").count(),0);
+      assert.match(await page.locator(".card").innerText(),/No bed guaranteed/);
+      const pdf = await page.pdf({format:"Letter"});
+      assert.equal(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)?.length,1);
+      await page.emulateMedia({media:"screen"});
+      console.log(width,"px: navigation, keyboard, layout and single-page print passed");
+    }
+    assert.deepEqual(bad,[]);
+  } finally { await browser.close(); }
+})().catch(e=>{console.error(e);process.exitCode=1});

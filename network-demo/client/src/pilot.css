@@ -31,7 +31,19 @@ button+button{margin-left:.5rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:1rem}
 article{border:1px solid #cddbd5;padding:1.2rem;border-radius:12px;display:flex;flex-direction:column;align-items:flex-start}
 article+article:not(.grid article),.reset{margin-top:1rem}
-article strong{margin-top:auto}
+article,footer span,.card section{min-width:0;max-width:100%;overflow-wrap:anywhere}
+footer{margin-top:auto}
+.card{white-space:pre-line;gap:1rem;max-width:46rem}
+.actions{display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0}
+@media(max-width:760px){.filters label{flex-basis:100%}}
+@media print{
+  @page{margin:14mm}
+  body{background:white;color:black;font:11pt/1.35 sans-serif}
+  body:has(.card) :is(header,aside,.skip,main>p,main>h1,.actions){display:none}
+  main.wrap,.card{padding:0;width:100%;max-width:none;border:0;display:block}
+  .card section{break-inside:avoid;margin-bottom:10pt}
+  .card h2{font-size:13pt}
+}
 .place{font-size:.88rem;font-weight:700;gap:.3rem;color:#186455}
 footer{width:100%;justify-content:space-between;border-top:1px solid #dce5df;margin-top:1rem;padding-top:.5rem;gap:.2rem}
 footer a{display:flex;align-items:center;min-height:44px}

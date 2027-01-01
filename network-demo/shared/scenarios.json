@@ -13,9 +13,9 @@
   },
   {
     "id": "demo-need-3",
-    "zip": "91605",
+    "zip": "90028",
     "category": "housing_navigation",
-    "urgency": "today"
+    "urgency": "weekday"
   },
   {
     "id": "demo-need-4",

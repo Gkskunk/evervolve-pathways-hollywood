@@ -2,13 +2,15 @@ import { z } from "zod";
 import listings from "../server/data/network_providers.json";
 import centers from "../server/data/la_county_zip_centroids.json";
 import demoNeeds from "./scenarios.json";
+import { guide, type Fit } from "./guide";
 
-export const services = { shelter: "Shelter", meals: "Food & meals", health: "Health", legal: "Legal help", jobs: "Employment", housing_navigation: "Housing guidance" };
+export const services = { shelter: "Shelter tonight", housing_navigation: "Weekday paperwork", health: "Routine clinic", crisis: "Crisis support", meals: "Food & meals", legal: "Legal help", jobs: "Employment" };
+export const accessModes = { silent:"No voice phone", voice:"Voice available" };
 export const zips = Object.keys(centers).sort();
 const coordinates: Record<string, number[]> = centers;
-const service = z.enum(["shelter","meals","health","legal","jobs","housing_navigation"]);
+const service = z.enum(["shelter","meals","health","legal","jobs","housing_navigation","crisis"]);
 const zipCode = z.string().regex(/^\d{5}$/).refine(zip => zips.includes(zip));
-const query = z.object({ zip: zipCode, need: service }).strict();
+const query = z.object({ zip: zipCode, need: service, access:z.enum(["silent","voice"]).default("silent") }).strict();
 
 // Peer ZIP-center method: straight line, not a route or a travel estimate.
 function distance(from: string, to: string) {
@@ -18,18 +20,28 @@ function distance(from: string, to: string) {
   return Math.round(3958.8 * 20 * Math.asin(Math.sqrt(h))) / 10;
 }
 
-export const directory = listings.map(({id,name,categories,zip,phone,sourceUrl,countywide,audience,contactCheck}) => {
+const routes: Record<string, readonly string[]> = {
+  shelter: ["211-la","la-county-winter-shelter","lahsa"],
+  housing_navigation: ["hollywood-hub","lahsa","211-la"],
+  health: ["saban-hollywood"],
+  crisis: ["988-lifeline"]
+};
+export const directory = listings.map(({id,name,categories,zip,phone,sourceUrl,countywide,audience,contactCheck,reviewedAt}) => {
+  const fit: Fit | undefined = Object.hasOwn(guide,id) ? guide[id] : undefined;
   const uncertain = contactCheck === "unverified";
-  return {id,name,categories,zip,phone: uncertain ? "" : phone,sourceUrl,countywide,audience,
+  const supported = categories.filter(c=>!routes[c] || (fit && routes[c].includes(id)));
+  return {id,name,categories:supported,zip,phone: uncertain ? "" : phone,sourceUrl,countywide,audience,fit,reviewedAt,
     check: uncertain ? "Unverified contact" : phone ? "Phone digits found" + (zip ? " · ZIP found" : "") : "ZIP only",
     miles: null as number | null};
 }).sort((a,b) => a.name.localeCompare(b.name));
 
 export function findHelp(input: unknown) {
-  const {zip,need} = query.parse(input);
-  return directory.filter(p => p.categories.includes(need)).map(p => ({
-    ...p, miles: p.countywide || p.id === "salvation-army-hollywood" ? null : distance(zip,p.zip)
-  })).sort((a,b) => (a.miles ?? Infinity) - (b.miles ?? Infinity));
+  const {zip,need,access} = query.parse(input);
+  const order = routes[need];
+  return directory.filter(p => p.categories.includes(need) && !(access==="silent" && p.fit?.voiceOnly)).map(p => ({
+    ...p, phone: access==="silent" ? "" : p.phone,
+    miles: p.countywide || p.id === "salvation-army-hollywood" ? null : distance(zip,p.zip)
+  })).sort((a,b) => order ? order.indexOf(a.id)-order.indexOf(b.id) : (a.miles ?? Infinity) - (b.miles ?? Infinity));
 }
 
 export const partners = ["DEMO-A","DEMO-B","DEMO-C"] as const;

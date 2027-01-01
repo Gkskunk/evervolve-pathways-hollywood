@@ -1,5 +1,7 @@
 import { useEffect, useReducer, useState } from "react";
-import { Compass, Download, ArrowUpRight, MapPin } from "lucide-react";
+import { Compass, Download, MapPin } from "lucide-react";
+import { accessModes } from "@shared/pilot";
+import card from "../public/help-card.txt?raw";
 import { directory, findHelp, initial, needs, partners, roles, services, transition, zips } from "@shared/pilot";
 
 const pages = {find:"Find help",network:"Directory",partner:"Partner intake",coordinator:"Coordinator",card:"Offline card"};
@@ -18,22 +20,33 @@ function Choice({label,values,value,change,labels}:{label:string;values:readonly
 function Listings({near}:{near:boolean}) {
   const [zip,setZip] = useState("90028");
   const [need,setNeed] = useState(near?"shelter":"all");
-  const list = near ? findHelp({zip,need}) : directory.filter(p=>need==="all"||p.categories.includes(need));
+  const [access,setAccess] = useState("silent");
+  const list = near ? findHelp({zip,need,access}) : directory.filter(p=>need==="all"||p.categories.includes(need));
   return <>
     <h1>{near?"Find help in LA County":"Provider directory"}</h1>
-    <p>{near?"Choose a public ZIP area and a service. Your choices stay in this tab.":"Public listings only. These organizations have not joined this demo."}</p>
-    <section className="filters">
+    <p>{near?"Try a sample situation. Choices stay in this tab.":"Public references only. A listing does not mean participation. Held entries are excluded from matches."}</p>
+    <section className="filters" aria-label="Sample situation">
       {near && <Choice label="ZIP area" values={zips} value={zip} change={setZip}/>}
       <Choice label="Service" values={[...(near?[]:["all"]),...Object.keys(services)]} labels={{all:"All services",...services}} value={need} change={setNeed}/>
+      {near && <Choice label="Contact access" values={Object.keys(accessModes)} labels={accessModes} value={access} change={setAccess}/>}
     </section>
-    <h2 role="status">{list.length} listings {near?"near "+zip+" or countywide":""}</h2>
-    <p className="note">{near?"Miles are approximate, between ZIP centers, not travel distances. ":""}Source text checked January 1, 2027. Services, hours and availability are unverified. Confirm before traveling.</p>
+    <h2 role="status">{list.length} references{near?" for "+services[need as keyof typeof services]+" · "+zip+" · "+accessModes[access as keyof typeof accessModes]:""}</h2>
+    {near && need==="shelter" && <p><b>No bed confirmed tonight.</b> These are ways to ask about shelter, not places to sleep. Ask which sites have space and when intake ends before traveling.</p>}
+    {near && need==="housing_navigation" && <p>For weekday case management, not overnight shelter. Ask what paperwork to bring.</p>}
+    {near && access==="silent" && <p>No internet or texting? Show the <a href="#/card">offline card</a> to someone you trust and ask them to check current options.</p>}
+    <p className="note">Limited examples, not necessarily nearby. Miles compare ZIP centers, not travel distance. Check hours and availability before traveling.</p>
     <div className="grid">{list.map(p=><article key={p.id}>
-      <div className="place"><MapPin size={16}/>{p.countywide?"Countywide":p.miles===null?p.zip:p.zip+" · "+p.miles.toFixed(1)+" mi"}{p.audience!=="all"?" · "+p.audience:""}</div>
+      <div className="place"><MapPin size={16} aria-hidden/>{p.countywide?"Area-wide":p.miles===null?p.zip||"Hollywood":p.zip+" · "+p.miles.toFixed(1)+" mi"}{p.audience!=="all"?" · "+p.audience:""}</div>
       <h3>{p.name}</h3>
-      <p>{p.categories.map(c=>services[c as keyof typeof services]).join(" · ")}</p>
-      <strong>{p.phone||"Check the source for contact details"}</strong>
-      <footer><span>{p.check}</span><a href={p.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={"Public source for "+p.name+" (external)"}>Source <ArrowUpRight size={16}/></a></footer>
+      {p.fit ? <>
+        <strong>{p.fit.kind}</strong>
+        <p>{p.fit.contact}</p>
+        <p><b>When:</b> {p.fit.window}</p>
+        <p>{p.fit.limit}</p>
+      </> : <p>{p.categories.length?p.categories.map(c=>services[c as keyof typeof services]).join(" · ")+" · Hours and service fit unconfirmed.":"On hold: service fit not confirmed."}</p>}
+      {p.phone && p.categories.length>0 && <p>Call {p.phone}{p.id==="211-la"?" (24/7)":""}</p>}
+      <footer><span>{p.fit?"Public guidance":p.check} · {p.reviewedAt}</span>
+        {(p.fit?.sources??[p.sourceUrl]).map(url=><span key={url}>{url}</span>)}</footer>
     </article>)}</div>
   </>;
 }
@@ -61,11 +74,13 @@ export default function App(){
       {(page==="find"||page==="network")&&<Listings key={page} near={page==="find"}/>}
       {page==="card"&&<>
         <h1>Anonymous help card</h1>
-        <p>Save a plain text copy to read without internet. It contains no ZIP search, ID or demo activity.</p>
-        <article><h2>Los Angeles County</h2><p>Community resources: <b>211</b><br/>Winter shelter: <b>1-800-548-6047</b><br/>Crisis support: <b>988</b></p>
-        <p>Ask what is open, whether there is space, how to get there and what to bring. Availability can change.</p>
-        <p>Checked January 1, 2027: <a href="https://www.211la.org/unhoused-services" rel="noreferrer">211 LA</a> and <a href="https://988lifeline.org/" rel="noreferrer">988 Lifeline</a>.</p>
-        <a className="button" href="/help-card.txt" download><Download size={18}/> Save offline card (.txt)</a></article>
+        <p>Print or save this fixed card. It contains no search, ID or activity.</p>
+        <article className="card">{card.trim().split("\n\n").map(block=>{
+          const [title,...lines]=block.split("\n");
+          return <section key={title}><h2>{title}</h2>{lines.join("\n")}</section>;
+        })}</article>
+        <div className="actions"><button onClick={()=>window.print()}>Print card</button>
+          <a className="button" href="/help-card.txt" download><Download size={18}/> Save offline card (.txt)</a></div>
       </>}
       {page==="partner"&&<>
         <h1>Partner intake simulation</h1>
@@ -87,7 +102,7 @@ export default function App(){
           {r.status==="Queued"&&["Checked","Hold"].map(decision=><button key={decision} aria-label={decision+" "+r.id} onClick={()=>dispatch({type:"review",id:r.id,decision})}>{decision}</button>)}</article>)}
         <h2>Sample needs</h2>
         <div className="grid">{needs.map(n=><article key={n.id}><div className="place">{n.id} · {n.zip}</div>
-          <h3>{services[n.need]}</h3><p>Directory examples: {findHelp({zip:n.zip,need:n.need}).slice(0,2).map(p=>p.name).join("; ")}</p>
+          <h3>{services[n.need]}</h3><p>No voice phone · {findHelp({zip:n.zip,need:n.need,access:"silent"}).slice(0,2).map(p=>p.name).join("; ")}</p>
           <button aria-pressed={state.checked.includes(n.id)} onClick={()=>dispatch({type:"toggle",id:n.id})}>{state.checked.includes(n.id)?"Undo check":"Mark checked"} · {n.id}</button>
         </article>)}</div>
         <button className="reset" onClick={()=>{dispatch({type:"reset"});setId(partners[0]);setRole(roles[0]);}}>Reset demo</button>

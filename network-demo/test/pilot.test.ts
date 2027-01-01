@@ -91,7 +91,7 @@ test("offline card is fixed public text without a case or search identifier",asy
 });
 
 test("only dated, linked public listings; unmatched numbers suppressed",()=>{
-  assert.equal(new Set(directory.map(p=>p.id)).size,36);
+  assert.equal(new Set(directory.map(p=>p.id)).size,37);
   for(const p of evidence){
     assert.equal(new URL(p.sourceUrl).protocol,"https:");
     assert.equal(p.reviewedAt,"2027-01-01");
@@ -108,7 +108,48 @@ test("bad ZIP, category, extra text or location do not reach search",()=>{
     assert.throws(()=>findHelp({zip:"90028",need:"meals",...bad}));
 });
 
-test("all ZIP/service pairs sort numeric distances before unknowns and county lines",()=>{
+test("90028 without voice: shelter navigation excludes weekday and phone-only options",()=>{
+  const q={zip:"90028",access:"silent",need:"shelter"};
+  const tonight=findHelp(q);
+  assert.deepEqual(tonight.map(p=>p.id),["211-la","lahsa"]);
+  assert.ok(tonight.every(p=>!p.phone && !p.fit?.voiceOnly && /bed/.test(p.fit!.limit)));
+  assert.match(tonight[0].fit!.contact,/browser chat.*Text.*unconfirmed/);
+  assert.ok(findHelp({...q,access:"voice"}).some(p=>p.phone==="800-548-6047"));
+  const weekday=findHelp({...q,need:"housing_navigation"});
+  assert.deepEqual(weekday.map(p=>p.id),["hollywood-hub","lahsa","211-la"]);
+  assert.match(weekday[0].fit!.window,/Monday to Friday, 8:30 am to 2 pm PT.*holiday/);
+  assert.match(weekday[0].fit!.limit,/Not a shelter.*No appointment guaranteed/);
+  assert.deepEqual(needs.filter(n=>n.zip===q.zip).map(n=>n.need),["shelter","housing_navigation"]);
+});
+
+test("routine care never returns crisis help; unreviewed service claims stay held",()=>{
+  assert.deepEqual(findHelp({zip:"90028",need:"health"}).map(p=>p.id),["saban-hollywood"]);
+  assert.deepEqual(findHelp({zip:"90028",need:"crisis"}).map(p=>p.id),["988-lifeline"]);
+  for(const zip of zips)for(const need of ["shelter","housing_navigation","health","crisis"]){
+    for(const p of findHelp({zip,need})){
+      assert.ok(p.fit?.kind && p.fit.contact && p.fit.window && p.fit.limit);
+      assert.ok(p.fit.sources.length && p.fit.sources.every(url=>new URL(url).protocol==="https:"));
+      assert.equal(p.phone,"");
+    }
+  }
+  for(const access of [true,1,{},null,["voice"],"phone",""])assert.throws(()=>findHelp({zip:"90028",need:"health",access}));
+});
+
+test("card is source-complete, static and printable, with no external actions",()=>{
+  const card=readFileSync("client/public/help-card.txt","utf8");
+  for(const p of directory.filter(p=>p.fit && p.id!=="saban-hollywood"))
+    for(const url of p.fit!.sources)assert.ok(card.includes(url));
+  assert.match(card,/No bed guaranteed/);
+  assert.match(card,/8:30 am to 2 pm PT/);
+  assert.match(card,/holiday closures/);
+  const ui=readFileSync("client/src/App.tsx","utf8");
+  assert.match(ui,/help-card\.txt\?raw/);
+  assert.match(ui,/window\.print\(\)/);
+  assert.doesNotMatch(ui,/href=(?:"https?:|\{p\.sourceUrl|\{url)/);
+  assert.match(readFileSync("client/src/pilot.css","utf8"),/@media print/);
+});
+
+test("all ZIP/service pairs keep distance order within the curated sample",()=>{
   for(const zip of zips)for(const need of Object.keys(services)){
     const results=findHelp({zip,need});
     assert.ok(results.length>0);
