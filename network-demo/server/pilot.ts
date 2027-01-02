@@ -1,7 +1,10 @@
 import express from "express";
 import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
+import { freshness, warning } from "../shared/window";
 
-export function pilot() {
+export function pilot(clock:()=>Date=()=>new Date()) {
+  const card=readFileSync(new URL("../shared/help-card.txt",import.meta.url),"utf8");
   const root=fileURLToPath(new URL("../dist/public/",import.meta.url));
   const app = express();
   app.disable("x-powered-by");
@@ -17,6 +20,13 @@ export function pilot() {
     if (!["GET","HEAD"].includes(req.method)) return res.status(405).set("Allow","GET, HEAD").end();
     if (!/^\/(?:index\.html|help-card\.txt|favicon\.svg|assets\/[\w.-]+\.(?:js|css|woff2))?$/.test(req.originalUrl)) return res.sendStatus(404);
     next();
+  });
+  // Guard GET and HEAD before static handling. No raw TXT in the public build.
+  app.get("/help-card.txt",(_req,res)=>{
+    res.type("text/plain");
+    if(!freshness(clock()) || !card.includes(warning))
+      return res.status(410).send("Outside review period. "+warning);
+    return res.attachment("help-card.txt").send(card);
   });
   app.use(express.static(root,{redirect:false,cacheControl:false}));
   app.use((_req,res)=>res.sendStatus(404));

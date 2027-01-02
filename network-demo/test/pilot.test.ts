@@ -9,7 +9,7 @@ import evidence from "../server/data/network_providers.json";
 let server: Server;
 let base: string;
 before(async()=>{
-  await new Promise<void>((resolve,reject)=>{server=pilot().listen(0,"127.0.0.1",err=>err?reject(err):resolve())});
+  await new Promise<void>((resolve,reject)=>{server=pilot(()=>new Date("2027-01-02T18:00Z")).listen(0,"127.0.0.1",err=>err?reject(err):resolve())});
   const addr=server.address();
   if (!addr || typeof addr==="string") throw Error("No test listener");
   base="http://127.0.0.1:"+addr.port;
@@ -85,7 +85,7 @@ test("offline card is fixed public text without a case or search identifier",asy
   const r=await fetch(base+"/help-card.txt");
   assert.match(r.headers.get("content-type")!,/^text\/plain/);
   const card=await r.text();
-  assert.equal(card,readFileSync("client/public/help-card.txt","utf8"));
+  assert.equal(card,readFileSync("shared/help-card.txt","utf8"));
   assert.match(card,/211 LA/); assert.match(card,/988/);
   assert.doesNotMatch(card,/demo-|\b\d{5}\b|<|@/i);
 });
@@ -136,7 +136,7 @@ test("routine care never returns crisis help; unreviewed service claims stay hel
 });
 
 test("card is source-complete, static and printable, with no external actions",()=>{
-  const card=readFileSync("client/public/help-card.txt","utf8");
+  const card=readFileSync("shared/help-card.txt","utf8");
   for(const p of directory.filter(p=>p.fit && p.id!=="saban-hollywood"))
     for(const url of p.fit!.sources)assert.ok(card.includes(url));
   assert.match(card,/No bed guaranteed/);
@@ -147,6 +147,31 @@ test("card is source-complete, static and printable, with no external actions",(
   assert.match(ui,/window\.print\(\)/);
   assert.doesNotMatch(ui,/href=(?:"https?:|\{p\.sourceUrl|\{url)/);
   assert.match(readFileSync("client/src/pilot.css","utf8"),/@media print/);
+});
+
+test("direct TXT uses request time, including HEAD, range and stale conditional requests",async()=>{
+  assert.ok(!readdirSync("dist/public").includes("help-card.txt"));
+  let at=new Date("2027-01-15T15:59:59.999-08:00");
+  const app=pilot(()=>at);
+  const listener=app.listen(0,"127.0.0.1");
+  try {
+    await new Promise<void>((resolve,reject)=>listener.once("listening",resolve).once("error",reject));
+    const addr=listener.address();
+    assert.ok(addr && typeof addr!=="string");
+    const url="http://127.0.0.1:"+addr.port+"/help-card.txt";
+    const valid=await fetch(url);
+    assert.equal(valid.status,200);
+    assert.equal(await valid.text(),readFileSync("shared/help-card.txt","utf8"));
+    for(at of [new Date("2027-01-16T00:00:00Z"),new Date("2027-01-17"),new Date("invalid"),new Date("2027-01-01")]){
+      for(const options of [{},{method:"HEAD"},{headers:{range:"bytes=0-500"}},{headers:{"If-None-Match":valid.headers.get("etag")!}}] as RequestInit[]){
+        const r=await fetch(url,options);
+        assert.equal(r.status,410);
+        assert.equal(r.headers.get("cache-control"),"no-store");
+        assert.equal(r.headers.get("content-disposition"),null);
+        assert.doesNotMatch(await r.text(),/1304|818-|Hollywood|6047/);
+      }
+    }
+  } finally {listener.close()}
 });
 
 test("all ZIP/service pairs keep distance order within the curated sample",()=>{

@@ -1,7 +1,8 @@
 import { useEffect, useReducer, useState } from "react";
 import { Compass, Download, MapPin } from "lucide-react";
 import { accessModes } from "@shared/pilot";
-import card from "../public/help-card.txt?raw";
+import card from "@shared/help-card.txt?raw";
+import { deadline, expires, warning } from "@shared/window";
 import { directory, findHelp, initial, needs, partners, roles, services, transition, zips } from "@shared/pilot";
 
 import { Local, useClock } from "./Local";
@@ -54,7 +55,8 @@ function Listings({near}:{near:boolean}) {
 }
 
 export default function App(){
-  const current=freshness(useClock());
+  const now=useClock();
+  const current=freshness(now);
   const [page,setPage]=useState(route);
   const [state,dispatch]=useReducer(transition,initial);
   const [id,setId]=useState<string>(partners[0]);
@@ -71,21 +73,34 @@ export default function App(){
       <div className="brand"><Compass/>Evervolve Pathways <small>LOCAL DEMO</small></div>
       <nav aria-label="Main">{Object.entries(pages).map(([key,title])=><a key={key} href={"#/"+key} aria-current={page===key?"page":undefined}>{title}</a>)}</nav>
     </div></header>
-    <aside><div className="wrap"><span>LA County services: <b>211</b></span><span>Crisis support: <b>988</b></span><a href="#/card">Offline help card</a></div></aside>
+    {current && <aside><div className="wrap"><span>LA County services: <b>211</b></span><span>Crisis support: <b>988</b></span><a href="#/card">Offline help card</a></div></aside>}
     <main id="main" className="wrap" tabIndex={-1}>
       <p className="note">Information only. No enrollment, referrals, eligibility decisions or payments.</p>
-      {page==="local"&&<Local/>}
+      {current ? <div className="fresh" role="status">
+        <b>Offline snapshot · Not live availability</b><br/>
+        Review expires <time dateTime={expires}>{deadline}</time>. Confirm before travel.
+      </div> : <section className="guidance expired" role="alert">
+        <h1>Outside review period</h1><p>{warning}</p>
+        <p>Check your clock and get updated official guidance. Saved or printed copies cannot be recalled.</p>
+      </section>}
+      {current && page==="local"&&<Local now={now}/>}
       {(page==="find"||page==="network")&&(current?<Listings key={page} near={page==="find"}/>:<p>Snapshot expired. Check current official sources.</p>)}
-      {page==="card"&&<>
+      {current && page==="card"&&<>
         <h1>Anonymous help card</h1>
-        {!current && <p role="alert">Outside review period. Do not use this card for travel.</p>}
         <p>Print or save this fixed card. It contains no search, ID or activity.</p>
         <article className="card">{card.trim().split("\n\n").map(block=>{
           const [title,...lines]=block.split("\n");
           return <section key={title}><h2>{title}</h2>{lines.join("\n")}</section>;
         })}</article>
-        {current && <div className="actions"><button onClick={()=>window.print()}>Print card</button>
-          <a className="button" href="/help-card.txt" download><Download size={18}/> Save offline card (.txt)</a></div>}
+        <div className="actions"><button onClick={()=>{if(freshness(new Date()))window.print()}}>Print card</button>
+          <button onClick={()=>{
+            if(!freshness(new Date()) || !card.includes(warning))return;
+            const link=document.createElement("a");
+            link.href=URL.createObjectURL(new Blob([card],{type:"text/plain;charset=utf-8"}));
+            link.download="help-card.txt";
+            link.click();
+            setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+          }}><Download size={18}/> Save offline card (.txt)</button></div>
       </>}
       {page==="partner"&&<>
         <h1>Partner intake simulation</h1>
@@ -98,7 +113,7 @@ export default function App(){
         <p role="status">{existing && existing.id+" · "+existing.role+" · "+existing.status}</p>
         <a className="button" href="#/coordinator">View coordinator dashboard</a>
       </>}
-      {page==="coordinator"&&<>
+      {current && page==="coordinator"&&<>
         <h1>Coordinator dashboard</h1>
         <p>Synthetic records only. Review flags change this tab, not provider records. Reload to clear.</p>
         <h2 role="status">{state.queue.filter(r=>r.status==="Queued").length} pending partners · {state.checked.length} of {needs.length} scenarios checked</h2>

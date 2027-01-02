@@ -44,14 +44,21 @@ footer{margin-top:auto}
 .card{white-space:pre-line;gap:1rem;max-width:46rem}
 .actions{display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0}
 @media(max-width:760px){.filters label{flex-basis:100%}}
+.fresh,.expired{border-left:5px solid #99600b;background:#fff4d8;padding:1rem;margin:1rem 0}
+details{width:100%;min-width:0;overflow-wrap:anywhere}
+summary{cursor:pointer;padding:.8rem 0;font-weight:700}
+dt{font-weight:700;margin-top:.6rem}
+dd{margin:0}
+details ol{padding-left:1.6rem}
 @media print{
-  @page{margin:14mm}
-  body{background:white;color:black;font:11pt/1.35 sans-serif}
-  body:has(.card) :is(header,aside,.skip,main>p,main>h1,.actions){display:none}
+  @page{margin:11mm}
+  body{background:white;color:black;font:10.5pt/1.2 sans-serif}
+  header,aside,.skip,main.wrap>:not(.card,.expired){display:none!important}
+  main:not(:has(.card,.expired))::before{content:"Use the anonymous Offline card for a dated printout. Do not travel from this page."}
   main.wrap,.card{padding:0;width:100%;max-width:none;border:0;display:block}
   .card section{break-inside:avoid;margin-bottom:10pt}
   .card h2{font-size:12pt;margin:0 0 2pt}
-  .card section{margin-bottom:7pt;line-height:1.22}
+  .card section{margin-bottom:5pt;line-height:1.16}
 }
 .place{font-size:.88rem;font-weight:700;gap:.3rem;color:#186455}
 footer{width:100%;justify-content:space-between;border-top:1px solid #dce5df;margin-top:1rem;padding-top:.5rem;gap:.2rem}
