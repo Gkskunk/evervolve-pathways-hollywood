@@ -76,7 +76,7 @@ test("built client has no outbound transport, analytics, browser storage or lega
     const js=readFileSync(assets+f,"utf8");
     assert.doesNotMatch(js,/\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|localStorage|sessionStorage|indexedDB|document\.cookie|geolocation|\/api\/|serviceWorker|google-analytics/);
   }
-  for(const file of ["client/src/App.tsx","client/src/main.tsx","client/index.html"]){
+  for(const file of ["client/src/App.tsx","client/src/Local.tsx","client/src/main.tsx","client/index.html"]){
     assert.doesNotMatch(readFileSync(file,"utf8"),/<(?:input|form|textarea|iframe)\b|contentEditable|dangerouslySetInnerHTML|(?:src|action)="https?:/i);
   }
 });
