@@ -4,12 +4,14 @@ import { accessModes } from "@shared/pilot";
 import card from "../public/help-card.txt?raw";
 import { directory, findHelp, initial, needs, partners, roles, services, transition, zips } from "@shared/pilot";
 
-const pages = {find:"Find help",network:"Directory",partner:"Partner intake",coordinator:"Coordinator",card:"Offline card"};
+import { Local, useClock } from "./Local";
+import { freshness } from "@shared/local";
+const pages = {local:"Local help",find:"County examples",network:"Directory",partner:"Partner demo",coordinator:"Coordinator",card:"Offline card"};
 type Page = keyof typeof pages;
 function route(): Page {
   const key = location.hash.slice(2);
   if (key==="intake") return "partner";
-  return Object.hasOwn(pages,key) ? key as Page : "find";
+  return Object.hasOwn(pages,key) ? key as Page : "local";
 }
 function Choice({label,values,value,change,labels}:{label:string;values:readonly string[];value:string;change:(v:string)=>void;labels?:Record<string,string>}) {
   return <label>{label}<select autoComplete="off" value={value} onChange={e=>{
@@ -52,6 +54,7 @@ function Listings({near}:{near:boolean}) {
 }
 
 export default function App(){
+  const current=freshness(useClock());
   const [page,setPage]=useState(route);
   const [state,dispatch]=useReducer(transition,initial);
   const [id,setId]=useState<string>(partners[0]);
@@ -71,16 +74,18 @@ export default function App(){
     <aside><div className="wrap"><span>LA County services: <b>211</b></span><span>Crisis support: <b>988</b></span><a href="#/card">Offline help card</a></div></aside>
     <main id="main" className="wrap" tabIndex={-1}>
       <p className="note">Information only. No enrollment, referrals, eligibility decisions or payments.</p>
-      {(page==="find"||page==="network")&&<Listings key={page} near={page==="find"}/>}
+      {page==="local"&&<Local/>}
+      {(page==="find"||page==="network")&&(current?<Listings key={page} near={page==="find"}/>:<p>Snapshot expired. Check current official sources.</p>)}
       {page==="card"&&<>
         <h1>Anonymous help card</h1>
+        {!current && <p role="alert">Outside review period. Do not use this card for travel.</p>}
         <p>Print or save this fixed card. It contains no search, ID or activity.</p>
         <article className="card">{card.trim().split("\n\n").map(block=>{
           const [title,...lines]=block.split("\n");
           return <section key={title}><h2>{title}</h2>{lines.join("\n")}</section>;
         })}</article>
-        <div className="actions"><button onClick={()=>window.print()}>Print card</button>
-          <a className="button" href="/help-card.txt" download><Download size={18}/> Save offline card (.txt)</a></div>
+        {current && <div className="actions"><button onClick={()=>window.print()}>Print card</button>
+          <a className="button" href="/help-card.txt" download><Download size={18}/> Save offline card (.txt)</a></div>}
       </>}
       {page==="partner"&&<>
         <h1>Partner intake simulation</h1>
