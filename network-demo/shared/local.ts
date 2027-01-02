@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 // A row is one specific service at a published site, not a unique agency.
-export const checked = "2027-01-02"; // UTC
-export const expires = "2027-01-16"; // exclusive, UTC
+import { checked, expires, freshness } from "./window";
+export { checked, expires, freshness };
 export const cities = ["Los Angeles","Glendale","Burbank"] as const;
 export const topics = ["Shelter inquiry","Housing help","Food","Hygiene","Storage","Routine care","Internet","Accessibility","Employment","Crisis support"] as const;
 export const modes = ["Walk-in","Appointment","Confirm first","Assessment"] as const;
@@ -20,6 +20,16 @@ const lapl = "https://www.lapl.org/";
 const asc = "https://www.ascenciaca.org/get-help/";
 const hub = "https://hollywoodhub.org/services";
 const home = "https://www.homeagainla.org/about-5";
+const merger = home+"-4";
+const faq = burbank+"documents/d/guest/homeless-services-faq_final-4-22-26";
+function foodEvidence(program:string) {
+  return {
+    Location: {finding:"Provider and city corroborate the BTAC site. The city lists Buena Vista separately, not as this pickup point.", sources:[merger,faq]},
+    Service: {finding:"Program page and merger Q&A describe the service, not current supply.", sources:[program,merger]},
+    Eligibility: {finding:"Published audience only. Requirements and acceptance must be confirmed.", sources:[program]},
+    Hours: {finding:"Use the program window, not general BTAC hours. The Q&A mentions first-Saturday groceries, not a confirmed pickup date or lunch. Saturday is on hold.", sources:[program,merger,blue]}
+  };
+}
 const access = lapl+"accessibility";
 const laHours = "Mon-Thu 10am-8pm; Fri-Sat 9:30am-5:30pm; Sun 1-5pm";
 const bHours = "Mon-Thu 10am-9pm; Fri-Sat 10am-6pm";
@@ -47,12 +57,13 @@ const sites = {
   bc:site(b,"91502","Burbank Central Library","110 N Glenoaks Blvd","818-238-5600",bpl+"about/branches"),
   bv:site(b,"91505","Buena Vista Library","300 N Buena Vista St","818-238-5620",bpl+"about/branches"),
   nw:site(b,"91505","Northwest Library","3323 W Victory Blvd","818-238-5640",bpl+"about/branches"),
-  hala:site(b,"91506","Home Again LA","1304 W Burbank Blvd","818-848-2822",burbank+"resources",blue,"https://www.homeagainla.org/")
+  hala:site(b,"91506","Home Again LA","1304 W Burbank Blvd","818-848-2822",merger,faq,blue,burbank+"resources")
 };
 type Key = keyof typeof sites;
 function entry(key:Key,topic:Topic,mode:Mode,title:string,hours:string,note:string,extra:string[]=[],hold="") {
   const s = sites[key];
-  return {...s,key,topic,mode,title,hours,note,sources:[...s.sources,...extra],hold,checked,expires};
+  const evidence = key==="hala" ? foodEvidence(extra[0]) : undefined;
+  return {...s,key,topic,mode,title,hours,note,sources:[...s.sources,...extra],hold,checked,expires,evidence};
 }
 export const records = [
   entry("jude","Food","Confirm first","Emergency food","County lists Mon-Wed and Fri 9am-3pm; Thu 9am-noon","Agency hours, not confirmed distribution times. Call before traveling."),
@@ -83,8 +94,8 @@ export const records = [
   entry("bv","Internet","Walk-in","Guest computer access",bHours+"; Sun 1-5pm","Ask for a guest pass. Computer supply varies.",[bpl+"technology/computers-wifi"]),
   entry("nw","Internet","Walk-in","Guest computer access","Mon, Wed, Thu noon-6pm; Tue noon-8pm; Sun 10am-2pm","Ask for a guest pass. Closed Fri-Sat.",[bpl+"technology/computers-wifi"]),
   entry("bc","Employment","Walk-in","Job Connect",bHours+"; Sun closed","Self-service job search and résumé tools. No library card required for Job Connect.",[bpl+"jobconnect"]),
-  entry("hala","Food","Confirm first","Pantry pickup","","",[home],"Provider lists separate pickup days but only a mailing address. Confirm the pickup site after the merger."),
-  entry("hala","Food","Confirm first","Sack lunch","","",[home+"-2"],"Published pickup window but no confirmed post-merger pickup address. Do not use the mailing address.")
+  entry("hala","Food","Confirm first","Pantry pickup","Unhoused clients: Mon and Fri 9am-noon. Housed clients: Tue through Thu 9am-noon.","Groceries and hygiene items. Ask about the application and pickup rules. No confirmed Saturday pickup or walk-in distribution.",[home]),
+  entry("hala","Food","Confirm first","Sack lunch","Mon through Fri 10:30am-noon.","Published for unhoused clients. Confirm participation and supplies first. No Saturday or walk-in pickup confirmed.",[home+"-2"])
 ];
 
 export type Row = typeof records[number];
@@ -100,11 +111,6 @@ const selection = z.object({
   mode:option(filters.mode), status:option(filters.status)
 }).strict().refine(q=>q.zip===all || zipOptions(q.city).includes(q.zip));
 export const defaults = {city:all,zip:all,topic:all,mode:all,status:"Source checked"};
-export function freshness(now:Date) {
-  if (!Number.isFinite(now.getTime())) return false;
-  const date=now.toISOString().slice(0,10);
-  return date>=checked && date<expires;
-}
 function statusFor(row:Row,now:Date) {
   if (!freshness(now) || row.checked!==checked || row.expires!==expires) return "Expired";
   if (row.hold) return "Held";
@@ -134,6 +140,6 @@ export function localMatches(raw:unknown,now=new Date(),rows=records) {
        (q.mode!==all && (q.mode!==r.mode || status!=="Source checked"))) return [];
     const reason=status==="Expired"?"Review expired or device date outside review window. Recheck the source.":
       status==="Closed"?"Published holiday closure through Jan 3, 2027 PT.":r.hold;
-    return [{...r,status,reason,...(status==="Source checked"?{}:{phone:"",address:"",hours:"",note:""})}];
+    return [{...r,status,reason,...(status==="Source checked"?{}:{phone:"",address:"",hours:"",note:"",evidence:undefined})}];
   }).sort((x,y)=>Number(y.mode==="Walk-in")-Number(x.mode==="Walk-in") || x.city.localeCompare(y.city));
 }

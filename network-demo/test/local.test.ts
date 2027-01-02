@@ -9,8 +9,8 @@ test("service inventory: reviewed sites, official pages, unique service keys",()
   assert.equal(records.length,30);
   assert.equal(new Set(records.map(r=>r.key)).size,20);
   assert.equal(new Set(records.map(r=>r.key+r.title)).size,records.length);
-  assert.equal(pick({}).length,25);
-  assert.equal(pick({status:"Held"}).length,4);
+  assert.equal(pick({}).length,27);
+  assert.deepEqual(pick({status:"Held"}).map(r=>r.key).sort(),["ascencia","safe"]);
   assert.equal(pick({status:"Closed"}).length,1);
   const hosts=["www.burbankca.gov","www.glendaleca.gov","www.ascenciaca.org","www.homeagainla.org","www.lapl.org","burbanklibrary.org","www.weingart.org","hollywoodhub.org","www.sabancommunityclinic.org","downtownwomenscenter.org","aichc.org","locator.lacounty.gov"];
   for(const r of records){
@@ -53,7 +53,7 @@ test("known closure follows Pacific date; expiry, bad clocks and future-dated re
   const q={zip:"91205",topic:"Internet"};
   assert.equal(pick(q,new Date("2027-01-04T07:59:59Z")).length,0);
   assert.equal(pick(q,new Date("2027-01-04T08:00:00Z")).length,1);
-  assert.equal(pick({},new Date("2027-01-15T23:59:59Z")).length,26);
+  assert.equal(pick({},new Date("2027-01-15T23:59:59.999Z")).length,28);
   for(const at of [new Date("invalid"),new Date("2027-01-01"),new Date(expires)]){
     assert.equal(pick({},at).length,0);
     assert.ok(pick({status:all},at).every(r=>r.status==="Expired" && !r.address && !r.hours && !r.phone));
@@ -76,8 +76,35 @@ test("contact canaries: no fax, wrong-site number, replacement URL, changed sche
     assert.deepEqual(localMatches(defaults,now,[changed]),[]);
     assert.deepEqual(localMatches(defaults,now,[base,changed]),[]);
   }
-  const card=readFileSync("client/public/help-card.txt","utf8");
-  assert.match(card,/Expires January 16, 2027 UTC/);
-  assert.deepEqual(card.match(/\d{3}-\d{3}-\d{4}/g),["800-548-6047",contacts.ascencia,contacts.glibrary,contacts.bc,contacts.safe]);
+  const card=readFileSync("shared/help-card.txt","utf8");
+  assert.ok(card.includes("Do not travel on this information at or after January 15, 2027 at 4:00 PM PT (January 16, 2027 at 00:00 UTC)."));
+  assert.deepEqual(card.match(/\d{3}-\d{3}-\d{4}/g),["800-548-6047",contacts.ascencia,contacts.glibrary,contacts.bc,contacts.safe,contacts.hala]);
   assert.doesNotMatch(card,/CANARY|@|DEMO-|\b\d{5}\b/);
+});
+
+test("91506 program evidence: no site, service, client group or hours substitution",()=>{
+  const q={city:"Burbank",zip:"91506",topic:"Food"};
+  const food=pick(q);
+  assert.deepEqual(food.map(r=>r.title),["Pantry pickup","Sack lunch"]);
+  for(const [i,r] of food.entries()){
+    assert.equal(r.address,"1304 W Burbank Blvd");
+    assert.equal(r.mode,"Confirm first");
+    assert.match(r.note,/Saturday/);
+    assert.doesNotMatch(r.hours,/Sat|Sunday|2244|Buena Vista|available now/i);
+    const facts=r.evidence!;
+    assert.deepEqual(Object.keys(facts),["Location","Service","Eligibility","Hours"]);
+    assert.ok(facts.Location.sources.some(s=>s.endsWith("about-5-4")));
+    assert.ok(facts.Location.sources.some(s=>s.includes("homeless-services-faq")));
+    for(const field of [facts.Service,facts.Eligibility,facts.Hours])
+      assert.ok(field.sources.includes("https://www.homeagainla.org/about-5"+(i?"-2":"")));
+    for(const f of Object.values(facts))assert.ok(f.sources.every(s=>r.sources.includes(s)));
+    assert.equal(localMatches(defaults,now,[{...r,evidence:food[1-i].evidence}]).length,0);
+  }
+  assert.match(food[0].hours,/Mon and Fri 9am-noon.*Tue through Thu 9am-noon/);
+  assert.match(food[1].hours,/Mon through Fri 10:30am-noon/);
+  for(const mode of ["Walk-in","Appointment","Assessment"])assert.deepEqual(pick({...q,mode}),[]);
+  for(const zip of ["91504","91505","91502"])assert.ok(pick({...q,zip}).every(r=>r.key!=="hala"));
+  for(const topic of filters.topic.filter(t=>t!==all && t!=="Food"))assert.deepEqual(pick({...q,topic}),[]);
+  assert.deepEqual(pick(q,new Date("2027-01-15T16:00:00-08:00")),[]);
+  assert.ok(pick({...q,status:all},new Date(expires)).every(r=>!r.evidence&&!r.phone&&!r.address&&!r.hours));
 });

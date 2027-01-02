@@ -1,18 +1,38 @@
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
+import { expires, deadline } from "@shared/window";
 import { all, defaults, filters, freshness, localMatches, zipOptions } from "@shared/local";
 
 export function useClock(){
   const [now,setNow]=useState(()=>new Date());
   useEffect(()=>{
-    const tick=()=>setNow(new Date());
-    const timer=setInterval(tick,30000);
-    window.addEventListener("focus",tick);
-    return ()=>{clearInterval(timer);window.removeEventListener("focus",tick)};
+    let timer:number;
+    function tick(){
+      clearTimeout(timer);
+      const at=new Date();
+      flushSync(()=>setNow(at));
+      schedule(at);
+    }
+    function schedule(at:Date){
+      const left=Date.parse(expires)-at.getTime();
+      timer=window.setTimeout(tick,left>0?Math.min(left,30000):30000);
+    }
+    // A mount spanning the boundary must not wait for the next polling cycle.
+    const mounted=new Date();
+    setNow(mounted);
+    schedule(mounted);
+    const events=["beforeprint","focus","pageshow","hashchange"];
+    events.forEach(e=>window.addEventListener(e,tick));
+    document.addEventListener("visibilitychange",tick);
+    return ()=>{
+      clearTimeout(timer);
+      events.forEach(e=>window.removeEventListener(e,tick));
+      document.removeEventListener("visibilitychange",tick);
+    };
   },[]);
   return now;
 }
-export function Local(){
-  const now=useClock();
+export function Local({now}:{now:Date}){
   const [q,set]=useState(defaults);
   const list=localMatches(q,now);
   const hidden=localMatches({...q,status:all,mode:all},now).filter(r=>r.status!=="Source checked").length;
@@ -40,8 +60,11 @@ export function Local(){
       <p>For a mental health crisis, call or text 988. For immediate physical danger, call 911. Without a phone, show the <a href="#/card">anonymous card</a> to someone you trust and ask for help checking options.</p>
       <small>County guidance, separate from local results · 2027-01-02 · 988lifeline.org/terms-of-service/</small>
     </section>
-    <h2 role="status" aria-live="polite">{list.length} local service entries · {q.city} · {q.topic} · {q.mode} · {q.status}</h2>
+    <h2 role="status" aria-live="polite" aria-atomic="true">{list.length} local service entries · {q.city} · ZIP {q.zip} · {q.topic} · {q.mode} · {q.status}</h2>
+    {q.zip==="91506" && q.mode==="Walk-in" && (q.topic===all||q.topic==="Food") &&
+      <p className="fresh">Home Again LA requires confirmation. No walk-in pickup is verified. Ask someone you trust to check before traveling.</p>}
     <p>Source checked means the service was published, not that it is open. Times are Pacific. Call to confirm holiday closures, access, requirements and space before traveling. No placement or eligibility decisions.</p>
+    <a href="#/card">Save or print the fixed card without a connection</a>
     {!freshness(now) && <p role="alert">Review expired or device date outside the review window. Recheck all sources, including the card and county guidance.</p>}
     {hidden>0 && q.status==="Source checked" && <p>{hidden} held, closed or expired for this area and service. <button onClick={()=>set({...q,status:all,mode:all})}>Review all statuses</button></p>}
     {!list.length && <p>{q.topic==="Crisis support"?"988 is a crisis line, not a local site. Use the separate crisis guidance.":"No matching site in this sample. This does not mean no help exists. Try clearing the ZIP or changing the visit type."} For accessibility, ask about entrances, seating, restrooms, communication aids and advance notice.</p>}
@@ -53,9 +76,11 @@ export function Local(){
         <p>{r.address}<br/>{r.hours}</p><p>{r.note}</p>
         {q.mode!=="Walk-in" && r.phone && <p>Call to confirm: {r.phone}</p>}
       </>}
-      <details><summary>Official sources · {r.checked}</summary>
-        {r.sources.map(s=><p key={s}>{s}</p>)}
-        <p>Review expires {r.expires} UTC.</p>
+      <details><summary>Official sources · {r.checked} · {r.title}</summary>
+        {r.evidence && <dl>{Object.entries(r.evidence).map(([field,fact])=>
+          <div key={field}><dt>{field}</dt><dd>{fact.finding} Sources: {fact.sources.map(s=>r.sources.indexOf(s)+1).join(", ")}.</dd></div>)}</dl>}
+        <ol>{r.sources.map(s=><li key={s}>{s}</li>)}</ol>
+        <p>Review expires <time dateTime={r.expires}>{deadline}</time>.</p>
       </details>
     </article>)}</div>
   </>;
